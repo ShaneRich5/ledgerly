@@ -4,6 +4,10 @@ Ledgerly is a tool for small businesses — including non-brick-and-mortar ones 
 
 The current priority feature is a visual page builder that lets business owners build their public listing page using [Puck](https://puckeditor.com), a drag-and-drop React page editor.
 
+## Project board
+
+MVP progress is tracked on the [Ledgerly MVP](https://github.com/users/ShaneRich5/projects/11) GitHub Project board.
+
 ## Tech stack
 
 - **Backend:** Laravel 13 (PHP 8.4)
