@@ -24,6 +24,7 @@ return new class extends Migration
             $table->string('country')->nullable();
             $table->decimal('latitude', 10, 7)->nullable();
             $table->decimal('longitude', 10, 7)->nullable();
+            $table->string('timezone')->nullable();
             $table->string('notes')->nullable();
             $table->boolean('is_primary')->default(false);
             $table->timestamps();

@@ -1,0 +1,115 @@
+<?php
+
+use App\Enums\MembershipRole;
+use App\Models\Membership;
+use App\Models\Organization;
+use App\Models\User;
+
+test('the organizations page lists only organizations the user belongs to', function () {
+    $user = User::factory()->create();
+    $theirs = Organization::factory()->create(['name' => 'Red Truck Coffee']);
+    $someoneElses = Organization::factory()->create(['name' => 'Blue Door Bakery']);
+    Membership::factory()->for($user)->for($theirs)->create();
+
+    $response = $this->actingAs($user)->get(route('organizations.index'));
+
+    $response->assertOk()
+        ->assertSee('Red Truck Coffee')
+        ->assertDontSee('Blue Door Bakery');
+});
+
+test('creating an organization makes the creator its owner', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->post(route('organizations.store'), [
+        'name' => 'Red Truck Coffee',
+        'slug' => 'red-truck-coffee',
+        'description' => 'Small-batch coffee',
+    ]);
+
+    $organization = Organization::firstWhere('slug', 'red-truck-coffee');
+
+    $response->assertRedirect(route('organizations.edit', $organization));
+
+    $this->assertDatabaseHas('memberships', [
+        'user_id' => $user->id,
+        'organization_id' => $organization->id,
+        'role' => MembershipRole::Owner->value,
+    ]);
+});
+
+test('a slug that is already taken is rejected', function () {
+    $user = User::factory()->create();
+    Organization::factory()->create(['slug' => 'red-truck-coffee']);
+
+    $response = $this->actingAs($user)->post(route('organizations.store'), [
+        'name' => 'Red Truck Coffee',
+        'slug' => 'red-truck-coffee',
+    ]);
+
+    $response->assertSessionHasErrors('slug');
+    expect(Organization::where('slug', 'red-truck-coffee')->count())->toBe(1);
+});
+
+test('a member can update the organization details', function () {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->for($user)->for($organization)->create();
+
+    $response = $this->actingAs($user)->patch(route('organizations.update', $organization), [
+        'name' => 'Red Truck Coffee',
+        'slug' => 'red-truck-coffee',
+        'description' => 'Now serving pastries',
+    ]);
+
+    $response->assertRedirect(route('organizations.edit', $organization));
+
+    expect($organization->fresh())
+        ->name->toBe('Red Truck Coffee')
+        ->description->toBe('Now serving pastries');
+});
+
+test('someone who is not a member cannot view or update the organization', function () {
+    $outsider = User::factory()->create();
+    $organization = Organization::factory()->create(['name' => 'Red Truck Coffee']);
+    Membership::factory()->for($organization)->create();
+
+    $this->actingAs($outsider)
+        ->get(route('organizations.edit', $organization))
+        ->assertForbidden();
+
+    $this->actingAs($outsider)
+        ->patch(route('organizations.update', $organization), [
+            'name' => 'Hijacked',
+            'slug' => 'hijacked',
+        ])
+        ->assertForbidden();
+
+    expect($organization->fresh()->name)->toBe('Red Truck Coffee');
+});
+
+test('an editor cannot delete the organization but an owner can', function () {
+    $owner = User::factory()->create();
+    $editor = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->owner()->for($owner)->for($organization)->create();
+    Membership::factory()->for($editor)->for($organization)->create();
+
+    $this->actingAs($editor)
+        ->delete(route('organizations.destroy', $organization))
+        ->assertForbidden();
+
+    $this->assertModelExists($organization);
+
+    $this->actingAs($owner)
+        ->delete(route('organizations.destroy', $organization))
+        ->assertRedirect(route('organizations.index'));
+
+    $this->assertDatabaseMissing('organizations', ['id' => $organization->id]);
+});
+
+test('guests are redirected to login', function () {
+    $organization = Organization::factory()->create();
+
+    $this->get(route('organizations.edit', $organization))->assertRedirect(route('login'));
+});

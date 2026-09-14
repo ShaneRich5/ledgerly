@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PlaceType;
 use Database\Factories\PlaceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,7 +18,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $organization_id
  * @property string|null $name
- * @property string $type
+ * @property PlaceType $type
  * @property string|null $address_line1
  * @property string|null $address_line2
  * @property string|null $city
@@ -26,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $country
  * @property string|null $latitude
  * @property string|null $longitude
+ * @property string|null $timezone
  * @property string|null $notes
  * @property bool $is_primary
  * @property Carbon|null $created_at
@@ -43,6 +45,7 @@ use Illuminate\Support\Carbon;
     'country',
     'latitude',
     'longitude',
+    'timezone',
     'notes',
     'is_primary',
 ])]
@@ -59,6 +62,7 @@ class Place extends Model
     protected function casts(): array
     {
         return [
+            'type' => PlaceType::class,
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'is_primary' => 'boolean',

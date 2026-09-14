@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\PlaceType;
 use App\Models\Organization;
 use App\Models\Place;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -21,7 +22,7 @@ class PlaceFactory extends Factory
         return [
             'organization_id' => Organization::factory(),
             'name' => fake()->streetName().' location',
-            'type' => 'physical',
+            'type' => PlaceType::Physical,
             'address_line1' => fake()->streetAddress(),
             'address_line2' => null,
             'city' => fake()->city(),
@@ -30,6 +31,7 @@ class PlaceFactory extends Factory
             'country' => 'US',
             'latitude' => fake()->latitude(),
             'longitude' => fake()->longitude(),
+            'timezone' => 'America/New_York',
             'notes' => null,
             'is_primary' => false,
         ];
@@ -52,7 +54,7 @@ class PlaceFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'name' => 'Saturday farmers market',
-            'type' => 'popup',
+            'type' => PlaceType::Popup,
             'address_line1' => null,
             'address_line2' => null,
             'city' => fake()->city(),
@@ -69,7 +71,7 @@ class PlaceFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'name' => 'Online store',
-            'type' => 'online',
+            'type' => PlaceType::Online,
             'address_line1' => null,
             'address_line2' => null,
             'city' => null,

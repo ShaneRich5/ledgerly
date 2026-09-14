@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PlaceType;
 use App\Models\OpeningHour;
 use App\Models\Place;
 
@@ -12,14 +13,14 @@ test('a place belongs to an organization', function () {
 test('a place is a physical location by default', function () {
     $place = Place::factory()->create();
 
-    expect($place->type)->toBe('physical');
+    expect($place->type)->toBe(PlaceType::Physical);
 });
 
 test('a pop-up place describes where to find it instead of a street address', function () {
     $place = Place::factory()->popup()->create();
 
     expect($place->fresh())
-        ->type->toBe('popup')
+        ->type->toBe(PlaceType::Popup)
         ->address_line1->toBeNull()
         ->notes->toBe('Look for the red truck near the east entrance.');
 });
@@ -28,7 +29,7 @@ test('an online place needs no address at all', function () {
     $place = Place::factory()->online()->create();
 
     expect($place->fresh())
-        ->type->toBe('online')
+        ->type->toBe(PlaceType::Online)
         ->address_line1->toBeNull()
         ->city->toBeNull()
         ->latitude->toBeNull();
