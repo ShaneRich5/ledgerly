@@ -28,6 +28,11 @@ export default function OrganizationLayout({ children }: PropsWithChildren) {
             icon: null,
         },
         {
+            title: 'Your page',
+            href: organizations.page.edit(organization.slug),
+            icon: null,
+        },
+        {
             title: 'Locations',
             href: organizations.places.index(organization.slug),
             icon: null,

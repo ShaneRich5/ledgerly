@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -15,10 +16,13 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $slug
  * @property string|null $description
+ * @property string|null $phone
+ * @property string|null $email
+ * @property list<array{label: string, url: string}>|null $links
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'slug', 'description'])]
+#[Fillable(['name', 'slug', 'description', 'phone', 'email', 'links'])]
 class Organization extends Model
 {
     /** @use HasFactory<OrganizationFactory> */
@@ -30,6 +34,47 @@ class Organization extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'links' => 'array',
+        ];
+    }
+
+    /**
+     * The business data page blocks render, so owners never retype what they
+     * already entered under details and locations.
+     *
+     * @return array<string, mixed>
+     */
+    public function toPageData(): array
+    {
+        return [
+            'name' => $this->name,
+            'description' => $this->description,
+            'phone' => $this->phone,
+            'email' => $this->email,
+            'links' => $this->links ?? [],
+            'places' => $this->places()
+                ->with('openingHours')
+                ->orderByDesc('is_primary')
+                ->get(),
+        ];
+    }
+
+    /**
+     * @return HasOne<Webpage, $this>
+     */
+    public function webpage(): HasOne
+    {
+        return $this->hasOne(Webpage::class);
     }
 
     /**

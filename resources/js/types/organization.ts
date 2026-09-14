@@ -46,3 +46,32 @@ export type PlaceTypeOption = {
     value: PlaceType;
     label: string;
 };
+
+export type OpeningHour = {
+    id: number;
+    place_id: number;
+    day_of_week: number;
+    opens_at: string | null;
+    closes_at: string | null;
+    is_closed: boolean;
+    note: string | null;
+};
+
+export type PlaceWithHours = Place & {
+    opening_hours: OpeningHour[];
+};
+
+export type OrganizationLink = {
+    label: string;
+    url: string;
+};
+
+/** Business data the page blocks render, so owners never retype it. */
+export type PageData = {
+    name: string;
+    description: string | null;
+    phone: string | null;
+    email: string | null;
+    links: OrganizationLink[];
+    places: PlaceWithHours[];
+};

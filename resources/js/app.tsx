@@ -17,8 +17,14 @@ void createInertiaApp({
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;
+            case name.startsWith('public/'):
+                return null;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
+            // The page builder needs the full width, so it skips the narrow
+            // organization settings shell the other business pages use.
+            case name === 'organizations/page':
+                return AppLayout;
             case name.startsWith('organizations/'):
                 return [AppLayout, OrganizationLayout];
             default:

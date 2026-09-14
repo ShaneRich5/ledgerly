@@ -3,6 +3,7 @@
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\OrganizationMembershipController;
 use App\Http\Controllers\OrganizationPlaceController;
+use App\Http\Controllers\OrganizationWebpageController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -12,6 +13,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('organizations/{organization}', [OrganizationController::class, 'edit'])->name('organizations.edit');
     Route::patch('organizations/{organization}', [OrganizationController::class, 'update'])->name('organizations.update');
     Route::delete('organizations/{organization}', [OrganizationController::class, 'destroy'])->name('organizations.destroy');
+
+    Route::get('organizations/{organization}/page', [OrganizationWebpageController::class, 'edit'])->name('organizations.page.edit');
+    Route::patch('organizations/{organization}/page', [OrganizationWebpageController::class, 'update'])->name('organizations.page.update');
+    Route::post('organizations/{organization}/page/publish', [OrganizationWebpageController::class, 'publish'])->name('organizations.page.publish');
+    Route::delete('organizations/{organization}/page/publish', [OrganizationWebpageController::class, 'unpublish'])->name('organizations.page.unpublish');
 
     Route::scopeBindings()->group(function () {
         Route::get('organizations/{organization}/members', [OrganizationMembershipController::class, 'index'])->name('organizations.members.index');
