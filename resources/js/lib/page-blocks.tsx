@@ -1,4 +1,4 @@
-import type { Config } from '@measured/puck';
+import type { Config } from '@puckeditor/core';
 import type { OpeningHour, PageData, PlaceWithHours } from '@/types';
 
 const dayNames = [

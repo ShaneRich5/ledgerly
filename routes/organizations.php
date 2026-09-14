@@ -4,6 +4,7 @@ use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\OrganizationMembershipController;
 use App\Http\Controllers\OrganizationPlaceController;
 use App\Http\Controllers\OrganizationWebpageController;
+use App\Http\Controllers\PuckAiProxyController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -18,6 +19,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('organizations/{organization}/page', [OrganizationWebpageController::class, 'update'])->name('organizations.page.update');
     Route::post('organizations/{organization}/page/publish', [OrganizationWebpageController::class, 'publish'])->name('organizations.page.publish');
     Route::delete('organizations/{organization}/page/publish', [OrganizationWebpageController::class, 'unpublish'])->name('organizations.page.unpublish');
+
+    // The Puck AI plugin calls these from the page builder. Authenticated only,
+    // so an anonymous caller cannot spend the account's AI credits.
+    Route::post('api/puck/{path}', PuckAiProxyController::class)
+        ->where('path', '.*')
+        ->name('puck-ai.proxy');
 
     Route::scopeBindings()->group(function () {
         Route::get('organizations/{organization}/members', [OrganizationMembershipController::class, 'index'])->name('organizations.members.index');

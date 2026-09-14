@@ -1,6 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Puck, usePuck, type Data } from '@measured/puck';
-import '@measured/puck/puck.css';
+import { createAiPlugin } from '@puckeditor/plugin-ai';
+import '@puckeditor/plugin-ai/styles.css';
+import { Puck, usePuck, type Data } from '@puckeditor/core';
+import '@puckeditor/core/puck.css';
 import { ExternalLink } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +19,35 @@ type WebpageProps = {
 };
 
 const emptyPage: Data = { content: [], root: { props: {} } };
+
+// By default the plugin posts to /api/puck/chat on this origin, which Laravel
+// proxies to Puck Cloud with the API key attached. Setting VITE_PUCK_AI_HOST
+// points it at the Node service in services/puck-ai instead, which is the
+// fallback for anything the proxy can't do (custom agent tools). This must be
+// the full chat endpoint URL, not just the service's origin — the plugin
+// treats `host` as the exact chat request URL and derives sibling endpoints
+// (e.g. /attachments) by appending to it directly.
+const aiHost = import.meta.env.VITE_PUCK_AI_HOST as string | undefined;
+
+function csrfToken(): string {
+    const cookie = document.cookie
+        .split('; ')
+        .find((entry) => entry.startsWith('XSRF-TOKEN='));
+
+    return cookie ? decodeURIComponent(cookie.split('=')[1]) : '';
+}
+
+const aiPlugin = createAiPlugin({
+    ...(aiHost ? { host: aiHost } : {}),
+    // Same-origin requests go through Laravel's web middleware, so they carry
+    // the session cookie and need the CSRF token the plugin's fetch omits.
+    ...(aiHost
+        ? {}
+        : {
+              credentials: 'same-origin' as const,
+              headers: { 'X-XSRF-TOKEN': csrfToken() },
+          }),
+});
 
 export default function OrganizationPage({
     organization,
@@ -103,6 +134,7 @@ export default function OrganizationPage({
                         config={config}
                         data={webpage.draft_content ?? emptyPage}
                         iframe={{ enabled: false }}
+                        plugins={[aiPlugin]}
                         overrides={{
                             headerActions: () => (
                                 <PageActions

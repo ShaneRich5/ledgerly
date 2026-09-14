@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { Render, type Data } from '@measured/puck';
+import { Render, type Data } from '@puckeditor/core';
 import { useMemo } from 'react';
 import { createPageConfig } from '@/lib/page-blocks';
 import organizations from '@/routes/organizations';
