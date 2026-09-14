@@ -18,6 +18,15 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    /*
+     * Puck Cloud, used by Puck AI page generation. This is a secret credential:
+     * keep it server-side and proxy AI requests, rather than exposing it to the
+     * browser bundle through a VITE_ variable.
+     */
+    'puck' => [
+        'token' => env('PUCK_API_TOKEN'),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],
