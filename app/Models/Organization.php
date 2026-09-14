@@ -25,6 +25,14 @@ class Organization extends Model
     use HasFactory;
 
     /**
+     * Organizations are addressed by slug so URLs stay readable and don't leak record counts.
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    /**
      * @return HasMany<Place, $this>
      */
     public function places(): HasMany

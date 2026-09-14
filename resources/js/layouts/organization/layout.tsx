@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
@@ -23,17 +24,17 @@ export default function OrganizationLayout({ children }: PropsWithChildren) {
     const navItems: NavItem[] = [
         {
             title: 'Details',
-            href: organizations.edit(organization.id),
+            href: organizations.edit(organization.slug),
             icon: null,
         },
         {
             title: 'Locations',
-            href: organizations.places.index(organization.id),
+            href: organizations.places.index(organization.slug),
             icon: null,
         },
         {
             title: 'People',
-            href: organizations.members.index(organization.id),
+            href: organizations.members.index(organization.slug),
             icon: null,
         },
     ];
@@ -65,6 +66,20 @@ export default function OrganizationLayout({ children }: PropsWithChildren) {
                             </Button>
                         ))}
                     </nav>
+
+                    <Separator className="my-4" />
+
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        asChild
+                        className="w-full justify-start"
+                    >
+                        <Link href={organizations.create()}>
+                            <Plus className="h-4 w-4" />
+                            Add a business
+                        </Link>
+                    </Button>
                 </aside>
 
                 <Separator className="my-6 lg:hidden" />

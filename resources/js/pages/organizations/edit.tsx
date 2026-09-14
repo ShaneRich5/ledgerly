@@ -36,7 +36,7 @@ export default function EditOrganization({
                 />
 
                 <Form
-                    {...OrganizationController.update.form(organization.id)}
+                    {...OrganizationController.update.form(organization.slug)}
                     options={{ preserveScroll: true }}
                     className="space-y-6"
                 >
@@ -123,7 +123,7 @@ export default function EditOrganization({
 
                             <Form
                                 {...OrganizationController.destroy.form(
-                                    organization.id,
+                                    organization.slug,
                                 )}
                             >
                                 {({ processing }) => (

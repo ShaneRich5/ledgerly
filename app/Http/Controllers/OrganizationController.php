@@ -17,9 +17,13 @@ class OrganizationController extends Controller
     /**
      * List the organizations the user belongs to.
      */
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
         $memberships = $request->user()->memberships()->get()->keyBy('organization_id');
+
+        if ($memberships->count() === 1) {
+            return to_route('organizations.edit', Organization::findOrFail($memberships->keys()->first()));
+        }
 
         $organizations = Organization::query()
             ->whereKey($memberships->keys())

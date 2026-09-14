@@ -69,7 +69,7 @@ export default function OrganizationMembers({
                                             router.patch(
                                                 organizations.members.update({
                                                     organization:
-                                                        organization.id,
+                                                        organization.slug,
                                                     membership: member.id,
                                                 }).url,
                                                 { role: event.target.value },
@@ -90,7 +90,7 @@ export default function OrganizationMembers({
                                     <Form
                                         {...OrganizationMembershipController.destroy.form(
                                             {
-                                                organization: organization.id,
+                                                organization: organization.slug,
                                                 membership: member.id,
                                             },
                                         )}
@@ -128,7 +128,7 @@ export default function OrganizationMembers({
 
                     <Form
                         {...OrganizationMembershipController.store.form(
-                            organization.id,
+                            organization.slug,
                         )}
                         options={{ preserveScroll: true }}
                         resetOnSuccess

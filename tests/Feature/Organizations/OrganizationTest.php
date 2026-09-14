@@ -8,14 +8,41 @@ use App\Models\User;
 test('the organizations page lists only organizations the user belongs to', function () {
     $user = User::factory()->create();
     $theirs = Organization::factory()->create(['name' => 'Red Truck Coffee']);
-    $someoneElses = Organization::factory()->create(['name' => 'Blue Door Bakery']);
+    $alsoTheirs = Organization::factory()->create(['name' => 'Blue Door Bakery']);
+    Organization::factory()->create(['name' => 'Someone Elses Diner']);
     Membership::factory()->for($user)->for($theirs)->create();
+    Membership::factory()->for($user)->for($alsoTheirs)->create();
 
     $response = $this->actingAs($user)->get(route('organizations.index'));
 
     $response->assertOk()
         ->assertSee('Red Truck Coffee')
-        ->assertDontSee('Blue Door Bakery');
+        ->assertSee('Blue Door Bakery')
+        ->assertDontSee('Someone Elses Diner');
+});
+
+test('a user with a single organization goes straight to it', function () {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->for($user)->for($organization)->create();
+
+    $this->actingAs($user)
+        ->get(route('organizations.index'))
+        ->assertRedirect(route('organizations.edit', $organization));
+});
+
+test('organizations are addressed by slug rather than id', function () {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create(['slug' => 'red-truck-coffee']);
+    Membership::factory()->for($user)->for($organization)->create();
+
+    expect(route('organizations.edit', $organization))
+        ->toContain('/organizations/red-truck-coffee')
+        ->not->toContain("/organizations/{$organization->id}");
+
+    $this->actingAs($user)
+        ->get('/organizations/red-truck-coffee')
+        ->assertOk();
 });
 
 test('creating an organization makes the creator its owner', function () {
@@ -62,10 +89,11 @@ test('a member can update the organization details', function () {
         'description' => 'Now serving pastries',
     ]);
 
-    $response->assertRedirect(route('organizations.edit', $organization));
+    $response->assertRedirect(route('organizations.edit', $organization->fresh()));
 
     expect($organization->fresh())
         ->name->toBe('Red Truck Coffee')
+        ->slug->toBe('red-truck-coffee')
         ->description->toBe('Now serving pastries');
 });
 

@@ -50,7 +50,7 @@ export default function OrganizationsIndex({
                         {businesses.map((business) => (
                             <li key={business.id}>
                                 <Link
-                                    href={organizations.edit(business.id)}
+                                    href={organizations.edit(business.slug)}
                                     className="hover:bg-muted/50 flex items-center justify-between gap-4 rounded-xl border p-4 transition-colors"
                                 >
                                     <div className="min-w-0">

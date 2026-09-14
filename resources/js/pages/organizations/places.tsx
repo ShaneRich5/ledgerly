@@ -84,7 +84,7 @@ export default function OrganizationPlaces({
                                                     action={OrganizationPlaceController.update.form(
                                                         {
                                                             organization:
-                                                                organization.id,
+                                                                organization.slug,
                                                             place: place.id,
                                                         },
                                                     )}
@@ -98,7 +98,7 @@ export default function OrganizationPlaces({
                                                     {...OrganizationPlaceController.destroy.form(
                                                         {
                                                             organization:
-                                                                organization.id,
+                                                                organization.slug,
                                                             place: place.id,
                                                         },
                                                     )}
@@ -141,7 +141,7 @@ export default function OrganizationPlaces({
 
                     <PlaceForm
                         action={OrganizationPlaceController.store.form(
-                            organization.id,
+                            organization.slug,
                         )}
                         placeTypes={placeTypes}
                         submitLabel="Add location"
