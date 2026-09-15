@@ -72,10 +72,12 @@ class PuckAiProxyController extends Controller
     {
         return [
             ...$request->all(),
-            // Pinned server-side: design mode lets the agent invent components,
-            // which would break the curated block set the builder relies on.
-            'mode' => 'assembly',
             'context' => config('services.puck.context') ?: self::AGENT_CONTEXT,
+            // Design mode lets the agent invent new component types instead of
+            // sticking to our five blocks. `scripts` stays off regardless: a
+            // generated <script> would run on the public page we serve to
+            // customers, which is an XSS vector we do not want to open.
+            'designMode' => ['allowed' => true, 'scripts' => false],
         ];
     }
 

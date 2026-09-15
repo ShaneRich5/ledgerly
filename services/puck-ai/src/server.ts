@@ -40,11 +40,12 @@ app.use(
 app.all('/api/puck/*', (c) =>
     puckHandler(c.req.raw, {
         ai: {
-            // Assembly mode keeps the agent to the blocks we ship. Design mode
-            // would let it invent components, which breaks the curated,
-            // plain-language block set the builder is built around.
-            mode: 'assembly',
             context: process.env.PUCK_AI_CONTEXT ?? defaultContext,
+            // Design mode lets the agent invent new component types instead of
+            // sticking to our five blocks. `scripts` stays off regardless: a
+            // generated <script> would run on the public page we serve to
+            // customers, which is an XSS vector we do not want to open.
+            designMode: { allowed: true, scripts: false },
         },
     }),
 );

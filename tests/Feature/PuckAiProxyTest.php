@@ -47,7 +47,7 @@ test('the request is forwarded to puck cloud with the server-side key', function
     });
 });
 
-test('the agent is pinned to assembly mode regardless of what the client asks for', function () {
+test('the client can request design mode', function () {
     config([
         'services.puck.key' => 'test-key',
         'services.puck.host' => 'https://cloud.example.test/api',
@@ -59,7 +59,23 @@ test('the agent is pinned to assembly mode regardless of what the client asks fo
     $this->actingAs(User::factory()->create())
         ->post('/api/puck/chat', ['messages' => [], 'mode' => 'design']);
 
-    Http::assertSent(fn ($request) => $request['mode'] === 'assembly');
+    Http::assertSent(fn ($request) => $request['mode'] === 'design');
+});
+
+test('generated components can never include scripts, even in design mode', function () {
+    config([
+        'services.puck.key' => 'test-key',
+        'services.puck.host' => 'https://cloud.example.test/api',
+    ]);
+
+    Http::preventStrayRequests();
+    Http::fake(['cloud.example.test/*' => Http::response('data: {}', 200)]);
+
+    $this->actingAs(User::factory()->create())
+        ->post('/api/puck/chat', ['messages' => [], 'mode' => 'design']);
+
+    Http::assertSent(fn ($request) => $request['designMode']['allowed'] === true
+        && $request['designMode']['scripts'] === false);
 });
 
 test('nested plugin endpoints map onto the matching cloud path', function () {

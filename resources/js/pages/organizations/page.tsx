@@ -38,6 +38,10 @@ function csrfToken(): string {
 }
 
 const aiPlugin = createAiPlugin({
+    // Shows the assembly/design toggle in the AI chat panel. The backend
+    // (Laravel proxy or the Node sidecar) decides whether design mode is
+    // actually honored and disallows generated <script> content either way.
+    designMode: true,
     ...(aiHost ? { host: aiHost } : {}),
     // Same-origin requests go through Laravel's web middleware, so they carry
     // the session cookie and need the CSRF token the plugin's fetch omits.
