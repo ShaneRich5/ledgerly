@@ -1,9 +1,18 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid, Store } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    BookOpen,
+    CalendarClock,
+    FolderGit2,
+    LayoutGrid,
+    MapPin,
+    Store,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { OrganizationSwitcher } from '@/components/organization-switcher';
 import {
     Sidebar,
     SidebarContent,
@@ -15,20 +24,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import organizations from '@/routes/organizations';
-import type { NavItem } from '@/types';
-
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-    {
-        title: 'Businesses',
-        href: organizations.index(),
-        icon: Store,
-    },
-];
+import type { NavItem, Organization } from '@/types';
 
 const footerNavItems: NavItem[] = [
     {
@@ -43,7 +39,65 @@ const footerNavItems: NavItem[] = [
     },
 ];
 
+type SidebarPageProps = {
+    organization?: Organization;
+};
+
+/**
+ * The one navigation surface for the whole app. When the current page belongs
+ * to a business, the switcher shows it and the main nav becomes that
+ * business's sections instead of the global nav — pages never render their
+ * own secondary sidebar.
+ */
 export function AppSidebar() {
+    const { organization } = usePage<SidebarPageProps>().props;
+
+    const businessNavItems: NavItem[] = organization
+        ? [
+              {
+                  title: 'Details',
+                  href: organizations.edit(organization.slug),
+                  icon: Store,
+              },
+              {
+                  title: 'Your page',
+                  href: organizations.page.edit(organization.slug),
+                  icon: LayoutGrid,
+              },
+              {
+                  title: 'Locations',
+                  href: organizations.places.index(organization.slug),
+                  icon: MapPin,
+              },
+              {
+                  title: 'Appearances',
+                  href: organizations.appearances.index(organization.slug),
+                  icon: CalendarClock,
+              },
+              {
+                  title: 'People',
+                  href: organizations.members.index(organization.slug),
+                  icon: Users,
+              },
+          ]
+        : [];
+
+    // Always reachable, even from inside a business's own section, so
+    // switching context never requires the browser back button.
+    const generalNavItems: NavItem[] = organization
+        ? [
+              { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+              {
+                  title: 'All businesses',
+                  href: organizations.index(),
+                  icon: Users,
+              },
+          ]
+        : [
+              { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+              { title: 'Businesses', href: organizations.index(), icon: Store },
+          ];
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -56,10 +110,15 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
+
+                <OrganizationSwitcher current={organization} />
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                {organization && (
+                    <NavMain items={businessNavItems} label="Business" />
+                )}
+                <NavMain items={generalNavItems} label="General" />
             </SidebarContent>
 
             <SidebarFooter>

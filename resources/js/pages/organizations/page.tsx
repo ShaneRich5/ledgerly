@@ -164,6 +164,20 @@ export default function OrganizationPage({
     );
 }
 
+OrganizationPage.layout = (props: { organization: Organization }) => ({
+    breadcrumbs: [
+        { title: 'Businesses', href: organizations.index() },
+        {
+            title: props.organization.name,
+            href: organizations.edit(props.organization.slug),
+        },
+        {
+            title: 'Your page',
+            href: organizations.page.edit(props.organization.slug),
+        },
+    ],
+});
+
 function PageActions({
     saving,
     isPublished,

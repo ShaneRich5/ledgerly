@@ -4,7 +4,6 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
-import OrganizationLayout from '@/layouts/organization/layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -21,12 +20,9 @@ void createInertiaApp({
                 return null;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
-            // The page builder needs the full width, so it skips the narrow
-            // organization settings shell the other business pages use.
-            case name === 'organizations/page':
-                return AppLayout;
-            case name.startsWith('organizations/'):
-                return [AppLayout, OrganizationLayout];
+            // Business pages render their own nav inside AppSidebar itself
+            // (see organization-switcher.tsx), so there is no second,
+            // business-specific layout to nest here.
             default:
                 return AppLayout;
         }

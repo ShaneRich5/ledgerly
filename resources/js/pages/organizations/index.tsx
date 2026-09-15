@@ -15,7 +15,7 @@ export default function OrganizationsIndex({
         <>
             <Head title="Your businesses" />
 
-            <div className="space-y-6">
+            <div className="space-y-6 p-4">
                 <div className="flex items-start justify-between gap-4">
                     <Heading
                         title="Your businesses"

@@ -41,6 +41,13 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            // The sidebar's business switcher needs this on every page, not
+            // just organization-scoped ones, so a signed-in user can jump into
+            // a business from anywhere (the dashboard, settings, and so on).
+            'organizations' => fn () => $request->user()
+                ?->organizations()
+                ->orderBy('name')
+                ->get(['organizations.id', 'organizations.name', 'organizations.slug']) ?? [],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

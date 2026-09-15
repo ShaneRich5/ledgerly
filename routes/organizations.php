@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\OrganizationAppearanceController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\OrganizationMembershipController;
 use App\Http\Controllers\OrganizationPlaceController;
+use App\Http\Controllers\OrganizationPlaceHoursController;
 use App\Http\Controllers\OrganizationWebpageController;
 use App\Http\Controllers\PuckAiProxyController;
 use Illuminate\Support\Facades\Route;
@@ -36,5 +38,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('organizations/{organization}/places', [OrganizationPlaceController::class, 'store'])->name('organizations.places.store');
         Route::patch('organizations/{organization}/places/{place}', [OrganizationPlaceController::class, 'update'])->name('organizations.places.update');
         Route::delete('organizations/{organization}/places/{place}', [OrganizationPlaceController::class, 'destroy'])->name('organizations.places.destroy');
+
+        Route::get('organizations/{organization}/places/{place}/hours', [OrganizationPlaceHoursController::class, 'edit'])->name('organizations.places.hours.edit');
+        Route::put('organizations/{organization}/places/{place}/hours', [OrganizationPlaceHoursController::class, 'update'])->name('organizations.places.hours.update');
+
+        Route::get('organizations/{organization}/appearances', [OrganizationAppearanceController::class, 'index'])->name('organizations.appearances.index');
+        Route::post('organizations/{organization}/appearances', [OrganizationAppearanceController::class, 'store'])->name('organizations.appearances.store');
+        Route::patch('organizations/{organization}/appearances/{appearance}', [OrganizationAppearanceController::class, 'update'])->name('organizations.appearances.update');
+        Route::delete('organizations/{organization}/appearances/{appearance}', [OrganizationAppearanceController::class, 'destroy'])->name('organizations.appearances.destroy');
     });
 });

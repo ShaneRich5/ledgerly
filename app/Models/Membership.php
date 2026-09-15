@@ -7,6 +7,7 @@ use Database\Factories\MembershipFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,9 +16,9 @@ use Illuminate\Support\Carbon;
 /**
  * Links a user to an organization they can manage.
  *
- * @property int $id
- * @property int $user_id
- * @property int $organization_id
+ * @property string $id
+ * @property string $user_id
+ * @property string $organization_id
  * @property MembershipRole $role
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
 class Membership extends Model
 {
     /** @use HasFactory<MembershipFactory> */
-    use HasFactory;
+    use HasFactory, HasUlids;
 
     /**
      * Get the attributes that should be cast.

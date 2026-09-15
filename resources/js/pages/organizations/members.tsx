@@ -30,160 +30,181 @@ export default function OrganizationMembers({
         <>
             <Head title={`${organization.name} people`} />
 
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="People"
-                    description="Anyone here can edit this business. Owners can also add or remove people."
-                />
-
-                <ul className="divide-y rounded-xl border">
-                    {members.map((member) => (
-                        <li
-                            key={member.id}
-                            className="flex flex-wrap items-center justify-between gap-3 p-4"
-                        >
-                            <div className="min-w-0">
-                                <p className="truncate font-medium">
-                                    {member.name}
-                                </p>
-                                <p className="text-muted-foreground truncate text-sm">
-                                    {member.email}
-                                </p>
-                            </div>
-
-                            {canManageMembers ? (
-                                <div className="flex items-center gap-2">
-                                    <label
-                                        className="sr-only"
-                                        htmlFor={`role-${member.id}`}
-                                    >
-                                        Role for {member.name}
-                                    </label>
-
-                                    <select
-                                        id={`role-${member.id}`}
-                                        className={selectClasses}
-                                        defaultValue={member.role}
-                                        onChange={(event) =>
-                                            router.patch(
-                                                organizations.members.update({
-                                                    organization:
-                                                        organization.slug,
-                                                    membership: member.id,
-                                                }).url,
-                                                { role: event.target.value },
-                                                { preserveScroll: true },
-                                            )
-                                        }
-                                    >
-                                        {roleOptions.map((option) => (
-                                            <option
-                                                key={option.value}
-                                                value={option.value}
-                                            >
-                                                {option.label}
-                                            </option>
-                                        ))}
-                                    </select>
-
-                                    <Form
-                                        {...OrganizationMembershipController.destroy.form(
-                                            {
-                                                organization: organization.slug,
-                                                membership: member.id,
-                                            },
-                                        )}
-                                        options={{ preserveScroll: true }}
-                                    >
-                                        {({ processing }) => (
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                disabled={processing}
-                                                aria-label={`Remove ${member.name}`}
-                                            >
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        )}
-                                    </Form>
-                                </div>
-                            ) : (
-                                <span className="text-muted-foreground text-sm capitalize">
-                                    {member.role}
-                                </span>
-                            )}
-                        </li>
-                    ))}
-                </ul>
-            </div>
-
-            {canManageMembers && (
+            <div className="space-y-8 p-4">
                 <div className="space-y-6">
                     <Heading
                         variant="small"
-                        title="Add someone"
-                        description="They need a Ledgerly account already. Invites by email are coming later."
+                        title="People"
+                        description="Anyone here can edit this business. Owners can also add or remove people."
                     />
 
-                    <Form
-                        {...OrganizationMembershipController.store.form(
-                            organization.slug,
-                        )}
-                        options={{ preserveScroll: true }}
-                        resetOnSuccess
-                        className="space-y-4"
-                    >
-                        {({ processing, errors }) => (
-                            <>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="email">Email address</Label>
-
-                                    <Input
-                                        id="email"
-                                        name="email"
-                                        type="email"
-                                        required
-                                        placeholder="person@example.com"
-                                    />
-
-                                    <InputError message={errors.email} />
+                    <ul className="divide-y rounded-xl border">
+                        {members.map((member) => (
+                            <li
+                                key={member.id}
+                                className="flex flex-wrap items-center justify-between gap-3 p-4"
+                            >
+                                <div className="min-w-0">
+                                    <p className="truncate font-medium">
+                                        {member.name}
+                                    </p>
+                                    <p className="text-muted-foreground truncate text-sm">
+                                        {member.email}
+                                    </p>
                                 </div>
 
-                                <div className="grid gap-2">
-                                    <Label htmlFor="role">Role</Label>
+                                {canManageMembers ? (
+                                    <div className="flex items-center gap-2">
+                                        <label
+                                            className="sr-only"
+                                            htmlFor={`role-${member.id}`}
+                                        >
+                                            Role for {member.name}
+                                        </label>
 
-                                    <select
-                                        id="role"
-                                        name="role"
-                                        className={selectClasses}
-                                        defaultValue="editor"
-                                    >
-                                        {roleOptions.map((option) => (
-                                            <option
-                                                key={option.value}
-                                                value={option.value}
-                                            >
-                                                {option.label}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        <select
+                                            id={`role-${member.id}`}
+                                            className={selectClasses}
+                                            defaultValue={member.role}
+                                            onChange={(event) =>
+                                                router.patch(
+                                                    organizations.members.update(
+                                                        {
+                                                            organization:
+                                                                organization.slug,
+                                                            membership:
+                                                                member.id,
+                                                        },
+                                                    ).url,
+                                                    {
+                                                        role: event.target
+                                                            .value,
+                                                    },
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                        >
+                                            {roleOptions.map((option) => (
+                                                <option
+                                                    key={option.value}
+                                                    value={option.value}
+                                                >
+                                                    {option.label}
+                                                </option>
+                                            ))}
+                                        </select>
 
-                                    <InputError message={errors.role} />
-                                </div>
-
-                                <Button disabled={processing}>
-                                    Add person
-                                </Button>
-                            </>
-                        )}
-                    </Form>
+                                        <Form
+                                            {...OrganizationMembershipController.destroy.form(
+                                                {
+                                                    organization:
+                                                        organization.slug,
+                                                    membership: member.id,
+                                                },
+                                            )}
+                                            options={{ preserveScroll: true }}
+                                        >
+                                            {({ processing }) => (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    disabled={processing}
+                                                    aria-label={`Remove ${member.name}`}
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </Button>
+                                            )}
+                                        </Form>
+                                    </div>
+                                ) : (
+                                    <span className="text-muted-foreground text-sm capitalize">
+                                        {member.role}
+                                    </span>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
                 </div>
-            )}
+
+                {canManageMembers && (
+                    <div className="space-y-6">
+                        <Heading
+                            variant="small"
+                            title="Add someone"
+                            description="They need a Ledgerly account already. Invites by email are coming later."
+                        />
+
+                        <Form
+                            {...OrganizationMembershipController.store.form(
+                                organization.slug,
+                            )}
+                            options={{ preserveScroll: true }}
+                            resetOnSuccess
+                            className="space-y-4"
+                        >
+                            {({ processing, errors }) => (
+                                <>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="email">
+                                            Email address
+                                        </Label>
+
+                                        <Input
+                                            id="email"
+                                            name="email"
+                                            type="email"
+                                            required
+                                            placeholder="person@example.com"
+                                        />
+
+                                        <InputError message={errors.email} />
+                                    </div>
+
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="role">Role</Label>
+
+                                        <select
+                                            id="role"
+                                            name="role"
+                                            className={selectClasses}
+                                            defaultValue="editor"
+                                        >
+                                            {roleOptions.map((option) => (
+                                                <option
+                                                    key={option.value}
+                                                    value={option.value}
+                                                >
+                                                    {option.label}
+                                                </option>
+                                            ))}
+                                        </select>
+
+                                        <InputError message={errors.role} />
+                                    </div>
+
+                                    <Button disabled={processing}>
+                                        Add person
+                                    </Button>
+                                </>
+                            )}
+                        </Form>
+                    </div>
+                )}
+            </div>
         </>
     );
 }
 
-OrganizationMembers.layout = {
-    breadcrumbs: [{ title: 'Businesses', href: organizations.index() }],
-};
+OrganizationMembers.layout = (props: { organization: Organization }) => ({
+    breadcrumbs: [
+        { title: 'Businesses', href: organizations.index() },
+        {
+            title: props.organization.name,
+            href: organizations.edit(props.organization.slug),
+        },
+        {
+            title: 'People',
+            href: organizations.members.index(props.organization.slug),
+        },
+    ],
+});

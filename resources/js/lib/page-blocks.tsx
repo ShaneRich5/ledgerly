@@ -78,8 +78,19 @@ type BlockProps = {
     Text: { text: string };
     OpeningHours: { placeId: string; title: string };
     Locations: { title: string };
+    UpcomingAppearances: { title: string };
     Contact: { title: string; showPhone: boolean; showEmail: boolean };
 };
+
+function formatAppearanceDate(value: string): string {
+    return new Date(value).toLocaleString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+    });
+}
 
 /**
  * The editor and the public page share one config so what an owner arranges is
@@ -217,6 +228,49 @@ export function createPageConfig(pageData: PageData): Config<BlockProps> {
                                         )}
                                     </li>
                                 ))}
+                            </ul>
+                        )}
+                    </section>
+                ),
+            },
+
+            UpcomingAppearances: {
+                label: 'Upcoming appearances',
+                fields: {
+                    title: { type: 'text', label: 'Title' },
+                },
+                defaultProps: { title: 'Where to find us next' },
+                render: ({ title }) => (
+                    <section className="mb-8">
+                        <h2 className="mb-3 text-xl font-medium">{title}</h2>
+
+                        {pageData.upcomingAppearances.length === 0 ? (
+                            <p className="text-sm text-neutral-500">
+                                No upcoming appearances scheduled yet.
+                            </p>
+                        ) : (
+                            <ul className="space-y-3">
+                                {pageData.upcomingAppearances.map(
+                                    (appearance) => (
+                                        <li key={appearance.id}>
+                                            <p className="font-medium">
+                                                {appearance.location_name ??
+                                                    appearance.place?.name ??
+                                                    'Location TBD'}
+                                            </p>
+                                            <p className="text-neutral-600">
+                                                {formatAppearanceDate(
+                                                    appearance.starts_at,
+                                                )}
+                                            </p>
+                                            {appearance.notes && (
+                                                <p className="text-neutral-600">
+                                                    {appearance.notes}
+                                                </p>
+                                            )}
+                                        </li>
+                                    ),
+                                )}
                             </ul>
                         )}
                     </section>

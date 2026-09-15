@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\OrganizationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
- * @property int $id
+ * @property string $id
  * @property string $name
  * @property string $slug
  * @property string|null $description
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
 class Organization extends Model
 {
     /** @use HasFactory<OrganizationFactory> */
-    use HasFactory;
+    use HasFactory, HasUlids;
 
     /**
      * Organizations are addressed by slug so URLs stay readable and don't leak record counts.
@@ -66,6 +67,7 @@ class Organization extends Model
                 ->with('openingHours')
                 ->orderByDesc('is_primary')
                 ->get(),
+            'upcomingAppearances' => $this->appearances()->upcoming()->limit(5)->get(),
         ];
     }
 
@@ -83,6 +85,14 @@ class Organization extends Model
     public function places(): HasMany
     {
         return $this->hasMany(Place::class);
+    }
+
+    /**
+     * @return HasMany<Appearance, $this>
+     */
+    public function appearances(): HasMany
+    {
+        return $this->hasMany(Appearance::class);
     }
 
     /**

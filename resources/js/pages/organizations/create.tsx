@@ -24,7 +24,7 @@ export default function CreateOrganization() {
         <>
             <Head title="Add a business" />
 
-            <div className="max-w-xl space-y-6">
+            <div className="max-w-xl space-y-6 p-4">
                 <Heading
                     title="Add a business"
                     description="You can change any of this later"

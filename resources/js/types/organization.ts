@@ -3,30 +3,46 @@ export type PlaceType = 'physical' | 'online' | 'popup';
 export type MembershipRole = 'owner' | 'editor';
 
 export type Organization = {
-    id: number;
+    id: string;
     name: string;
     slug: string;
     description?: string | null;
 };
 
+/** The lightweight shape shared on every page for the sidebar's business switcher. */
+export type OrganizationOption = {
+    id: string;
+    name: string;
+    slug: string;
+};
+
 export type OrganizationSummary = {
-    id: number;
+    id: string;
     name: string;
     slug: string;
     places_count: number;
     role: MembershipRole;
 };
 
+export type DashboardBusiness = {
+    id: string;
+    name: string;
+    slug: string;
+    role: MembershipRole;
+    is_profile_complete: boolean;
+    is_page_published: boolean;
+};
+
 export type Member = {
-    id: number;
+    id: string;
     name: string;
     email: string;
     role: MembershipRole;
 };
 
 export type Place = {
-    id: number;
-    organization_id: number;
+    id: string;
+    organization_id: string;
     name: string | null;
     type: PlaceType;
     address_line1: string | null;
@@ -48,8 +64,8 @@ export type PlaceTypeOption = {
 };
 
 export type OpeningHour = {
-    id: number;
-    place_id: number;
+    id: string;
+    place_id: string;
     day_of_week: number;
     opens_at: string | null;
     closes_at: string | null;
@@ -66,6 +82,17 @@ export type OrganizationLink = {
     url: string;
 };
 
+export type Appearance = {
+    id: string;
+    organization_id: string;
+    place_id: string | null;
+    place?: { id: string; name: string | null } | null;
+    location_name: string | null;
+    starts_at: string;
+    ends_at: string | null;
+    notes: string | null;
+};
+
 /** Business data the page blocks render, so owners never retype it. */
 export type PageData = {
     name: string;
@@ -74,4 +101,5 @@ export type PageData = {
     email: string | null;
     links: OrganizationLink[];
     places: PlaceWithHours[];
+    upcomingAppearances: Appearance[];
 };

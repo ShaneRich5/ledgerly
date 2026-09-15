@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\WebpageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,8 +14,8 @@ use Illuminate\Support\Carbon;
  * An organization's public listing page. `draft_content` is what the owner is
  * working on; `published_content` is the snapshot customers actually see.
  *
- * @property int $id
- * @property int $organization_id
+ * @property string $id
+ * @property string $organization_id
  * @property string|null $title
  * @property array<string, mixed>|null $draft_content
  * @property array<string, mixed>|null $published_content
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
 class Webpage extends Model
 {
     /** @use HasFactory<WebpageFactory> */
-    use HasFactory;
+    use HasFactory, HasUlids;
 
     /**
      * Get the attributes that should be cast.

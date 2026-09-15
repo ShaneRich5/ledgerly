@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\OpeningHourFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,8 +14,8 @@ use Illuminate\Support\Carbon;
  * One day's trading hours for a place. `day_of_week` follows Carbon's numbering,
  * where 0 is Sunday through to 6 for Saturday.
  *
- * @property int $id
- * @property int $place_id
+ * @property string $id
+ * @property string $place_id
  * @property int $day_of_week
  * @property string|null $opens_at
  * @property string|null $closes_at
@@ -27,7 +28,7 @@ use Illuminate\Support\Carbon;
 class OpeningHour extends Model
 {
     /** @use HasFactory<OpeningHourFactory> */
-    use HasFactory;
+    use HasFactory, HasUlids;
 
     /**
      * Get the attributes that should be cast.

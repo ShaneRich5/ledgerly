@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PlaceType;
 use Database\Factories\PlaceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,8 +16,8 @@ use Illuminate\Support\Carbon;
  * A location an organization trades from. A place may be a fixed address, an
  * online-only presence, or a pop-up whose whereabouts are described in `notes`.
  *
- * @property int $id
- * @property int $organization_id
+ * @property string $id
+ * @property string $organization_id
  * @property string|null $name
  * @property PlaceType $type
  * @property string|null $address_line1
@@ -52,7 +53,7 @@ use Illuminate\Support\Carbon;
 class Place extends Model
 {
     /** @use HasFactory<PlaceFactory> */
-    use HasFactory;
+    use HasFactory, HasUlids;
 
     /**
      * Get the attributes that should be cast.
