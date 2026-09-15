@@ -15,16 +15,110 @@ function draftContent(string $heading): array
     ];
 }
 
-test('opening the builder creates the page the first time', function () {
+test('a member can create a page, and the first one becomes home', function () {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
 
-    $this->actingAs($user)
-        ->get(route('organizations.page.edit', $organization))
-        ->assertOk();
+    $response = $this->actingAs($user)->post(route('organizations.pages.store', $organization), [
+        'title' => 'Welcome',
+        'slug' => 'welcome',
+    ]);
 
-    expect($organization->fresh()->webpage)->not->toBeNull();
+    $webpage = $organization->webpages()->first();
+
+    $response->assertRedirect(route('organizations.pages.edit', [$organization, $webpage]));
+    expect($webpage)->is_home->toBeTrue();
+});
+
+test('a second page does not become home', function () {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->for($user)->for($organization)->create();
+    Webpage::factory()->home()->for($organization)->create();
+
+    $this->actingAs($user)->post(route('organizations.pages.store', $organization), [
+        'title' => 'About us',
+        'slug' => 'about',
+    ]);
+
+    $secondPage = $organization->webpages()->where('slug', 'about')->first();
+    expect($secondPage->is_home)->toBeFalse();
+});
+
+test('a slug already used by this organization is rejected', function () {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->for($user)->for($organization)->create();
+    Webpage::factory()->for($organization)->create(['slug' => 'about']);
+
+    $this->actingAs($user)
+        ->post(route('organizations.pages.store', $organization), ['title' => 'About', 'slug' => 'about'])
+        ->assertSessionHasErrors('slug');
+});
+
+test('a member can rename a page and change its address', function () {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->for($user)->for($organization)->create();
+    $webpage = Webpage::factory()->for($organization)->create(['title' => 'About', 'slug' => 'about']);
+
+    $response = $this->actingAs($user)->patch(route('organizations.pages.update-details', [$organization, $webpage]), [
+        'title' => 'About us',
+        'slug' => 'about-us',
+    ]);
+
+    $response->assertRedirect(route('organizations.pages.index', $organization));
+    expect($webpage->fresh())
+        ->title->toBe('About us')
+        ->slug->toBe('about-us');
+});
+
+test('renaming a page to a slug already used by another page on the same business is rejected', function () {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->for($user)->for($organization)->create();
+    Webpage::factory()->for($organization)->create(['slug' => 'menu']);
+    $webpage = Webpage::factory()->for($organization)->create(['slug' => 'about']);
+
+    $this->actingAs($user)
+        ->patch(route('organizations.pages.update-details', [$organization, $webpage]), [
+            'title' => 'About',
+            'slug' => 'menu',
+        ])
+        ->assertSessionHasErrors('slug');
+
+    expect($webpage->fresh()->slug)->toBe('about');
+});
+
+test('a page keeps its own slug when saved unchanged', function () {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->for($user)->for($organization)->create();
+    $webpage = Webpage::factory()->for($organization)->create(['title' => 'About', 'slug' => 'about']);
+
+    $this->actingAs($user)
+        ->patch(route('organizations.pages.update-details', [$organization, $webpage]), [
+            'title' => 'About',
+            'slug' => 'about',
+        ])
+        ->assertSessionHasNoErrors();
+});
+
+test('someone who is not a member cannot rename a page', function () {
+    $outsider = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->for($organization)->create();
+    $webpage = Webpage::factory()->for($organization)->create(['title' => 'About', 'slug' => 'about']);
+
+    $this->actingAs($outsider)
+        ->patch(route('organizations.pages.update-details', [$organization, $webpage]), [
+            'title' => 'Hijacked',
+            'slug' => 'hijacked',
+        ])
+        ->assertForbidden();
+
+    expect($webpage->fresh()->title)->toBe('About');
 });
 
 test('saving a draft does not change what customers see', function () {
@@ -34,9 +128,9 @@ test('saving a draft does not change what customers see', function () {
     $webpage = Webpage::factory()->published()->for($organization)->create();
     $publishedContent = $webpage->published_content;
 
-    $this->actingAs($user)->patch(route('organizations.page.update', $organization), [
+    $this->actingAs($user)->patch(route('organizations.pages.update', [$organization, $webpage]), [
         'draft_content' => draftContent('Work in progress'),
-    ])->assertRedirect(route('organizations.page.edit', $organization));
+    ])->assertRedirect(route('organizations.pages.edit', [$organization, $webpage]));
 
     expect($webpage->fresh())
         ->draft_content->toBe(draftContent('Work in progress'))
@@ -52,8 +146,8 @@ test('publishing promotes the draft so customers see it', function () {
     ]);
 
     $this->actingAs($user)
-        ->post(route('organizations.page.publish', $organization))
-        ->assertRedirect(route('organizations.page.edit', $organization));
+        ->post(route('organizations.pages.publish', [$organization, $webpage]))
+        ->assertRedirect(route('organizations.pages.edit', [$organization, $webpage]));
 
     expect($webpage->fresh())
         ->published_content->toBe(draftContent('We are open'))
@@ -66,7 +160,7 @@ test('unpublishing takes the page offline but keeps the draft', function () {
     Membership::factory()->for($user)->for($organization)->create();
     $webpage = Webpage::factory()->published()->for($organization)->create();
 
-    $this->actingAs($user)->delete(route('organizations.page.unpublish', $organization));
+    $this->actingAs($user)->delete(route('organizations.pages.unpublish', [$organization, $webpage]));
 
     expect($webpage->fresh())
         ->published_content->toBeNull()
@@ -78,26 +172,61 @@ test('a draft without content is rejected', function () {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
-    Webpage::factory()->for($organization)->create();
+    $webpage = Webpage::factory()->for($organization)->create();
 
     $this->actingAs($user)
-        ->patch(route('organizations.page.update', $organization), ['draft_content' => []])
+        ->patch(route('organizations.pages.update', [$organization, $webpage]), ['draft_content' => []])
         ->assertSessionHasErrors('draft_content.content');
 });
 
-test('someone who is not a member cannot edit or publish the page', function () {
+test('someone who is not a member cannot create, edit, or publish a page', function () {
     $outsider = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($organization)->create();
-    Webpage::factory()->for($organization)->create();
+    $webpage = Webpage::factory()->for($organization)->create();
 
     $this->actingAs($outsider)
-        ->get(route('organizations.page.edit', $organization))
+        ->get(route('organizations.pages.edit', [$organization, $webpage]))
         ->assertForbidden();
 
     $this->actingAs($outsider)
-        ->post(route('organizations.page.publish', $organization))
+        ->post(route('organizations.pages.publish', [$organization, $webpage]))
         ->assertForbidden();
 
-    expect($organization->webpage->fresh()->published_at)->toBeNull();
+    expect($webpage->fresh()->published_at)->toBeNull();
+});
+
+test('a member can make a different page the home page', function () {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->for($user)->for($organization)->create();
+    $wasHome = Webpage::factory()->home()->for($organization)->create();
+    $newHome = Webpage::factory()->for($organization)->create();
+
+    $this->actingAs($user)->patch(route('organizations.pages.make-home', [$organization, $newHome]));
+
+    expect($newHome->fresh()->is_home)->toBeTrue()
+        ->and($wasHome->fresh()->is_home)->toBeFalse();
+});
+
+test('a member can delete a page', function () {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->for($user)->for($organization)->create();
+    $webpage = Webpage::factory()->for($organization)->create();
+
+    $this->actingAs($user)->delete(route('organizations.pages.destroy', [$organization, $webpage]));
+
+    $this->assertModelMissing($webpage);
+});
+
+test('a page from another organization cannot be reached through this one', function () {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->for($user)->for($organization)->create();
+    $otherPage = Webpage::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('organizations.pages.edit', [$organization, $otherPage]))
+        ->assertNotFound();
 });

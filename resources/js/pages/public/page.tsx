@@ -2,7 +2,6 @@ import { Head, Link } from '@inertiajs/react';
 import { Render, type Data } from '@puckeditor/core';
 import { useMemo } from 'react';
 import { createPageConfig } from '@/lib/page-blocks';
-import organizations from '@/routes/organizations';
 import type { Organization, PageData } from '@/types';
 
 export default function PublicPage({
@@ -11,12 +10,14 @@ export default function PublicPage({
     content,
     pageData,
     canEdit,
+    editUrl,
 }: {
     organization: Organization;
     title: string | null;
     content: Data | null;
     pageData: PageData;
     canEdit: boolean;
+    editUrl: string;
 }) {
     const config = useMemo(() => createPageConfig(pageData), [pageData]);
 
@@ -28,10 +29,7 @@ export default function PublicPage({
                 {canEdit && (
                     <div className="border-b bg-neutral-50 px-4 py-2 text-center text-sm">
                         You're viewing your live page.{' '}
-                        <Link
-                            href={organizations.page.edit(organization.slug)}
-                            className="underline"
-                        >
+                        <Link href={editUrl} className="underline">
                             Edit it
                         </Link>
                     </div>

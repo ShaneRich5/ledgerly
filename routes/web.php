@@ -13,6 +13,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 require __DIR__.'/organizations.php';
 require __DIR__.'/settings.php';
 
-// A business's public page lives at the root so its URL is just the slug.
-// Registered last so it can never shadow an application route.
+// A business's public pages live at the root so their URLs are just the
+// slug. Registered last so they can never shadow an application route.
 Route::get('{organization}', [PublicPageController::class, 'show'])->name('public-page.show');
+Route::get('{organization}/{slug}', [PublicPageController::class, 'showPage'])->name('public-page.show-page');

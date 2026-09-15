@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Organization;
 use App\Models\Webpage;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Webpage>
@@ -18,13 +19,28 @@ class WebpageFactory extends Factory
      */
     public function definition(): array
     {
+        $title = fake()->sentence(3);
+
         return [
             'organization_id' => Organization::factory(),
-            'title' => fake()->sentence(3),
+            'slug' => Str::slug($title).'-'.fake()->unique()->numberBetween(1, 999999),
+            'title' => $title,
+            'is_home' => false,
             'draft_content' => self::content('Welcome'),
             'published_content' => null,
             'published_at' => null,
         ];
+    }
+
+    /**
+     * Indicate that this is the page served at the organization's bare URL.
+     */
+    public function home(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'slug' => 'home',
+            'is_home' => true,
+        ]);
     }
 
     /**

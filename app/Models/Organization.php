@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -72,11 +71,19 @@ class Organization extends Model
     }
 
     /**
-     * @return HasOne<Webpage, $this>
+     * @return HasMany<Webpage, $this>
      */
-    public function webpage(): HasOne
+    public function webpages(): HasMany
     {
-        return $this->hasOne(Webpage::class);
+        return $this->hasMany(Webpage::class);
+    }
+
+    /**
+     * The page served at the organization's bare URL, if one has been set as home yet.
+     */
+    public function homePage(): ?Webpage
+    {
+        return $this->webpages->firstWhere('is_home', true);
     }
 
     /**

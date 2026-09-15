@@ -17,10 +17,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('organizations/{organization}', [OrganizationController::class, 'update'])->name('organizations.update');
     Route::delete('organizations/{organization}', [OrganizationController::class, 'destroy'])->name('organizations.destroy');
 
-    Route::get('organizations/{organization}/page', [OrganizationWebpageController::class, 'edit'])->name('organizations.page.edit');
-    Route::patch('organizations/{organization}/page', [OrganizationWebpageController::class, 'update'])->name('organizations.page.update');
-    Route::post('organizations/{organization}/page/publish', [OrganizationWebpageController::class, 'publish'])->name('organizations.page.publish');
-    Route::delete('organizations/{organization}/page/publish', [OrganizationWebpageController::class, 'unpublish'])->name('organizations.page.unpublish');
+    Route::get('organizations/{organization}/pages', [OrganizationWebpageController::class, 'index'])->name('organizations.pages.index');
+    Route::post('organizations/{organization}/pages', [OrganizationWebpageController::class, 'store'])->name('organizations.pages.store');
 
     // The Puck AI plugin calls these from the page builder. Authenticated only,
     // so an anonymous caller cannot spend the account's AI credits.
@@ -46,5 +44,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('organizations/{organization}/appearances', [OrganizationAppearanceController::class, 'store'])->name('organizations.appearances.store');
         Route::patch('organizations/{organization}/appearances/{appearance}', [OrganizationAppearanceController::class, 'update'])->name('organizations.appearances.update');
         Route::delete('organizations/{organization}/appearances/{appearance}', [OrganizationAppearanceController::class, 'destroy'])->name('organizations.appearances.destroy');
+
+        Route::get('organizations/{organization}/pages/{webpage}', [OrganizationWebpageController::class, 'edit'])->name('organizations.pages.edit');
+        Route::patch('organizations/{organization}/pages/{webpage}', [OrganizationWebpageController::class, 'update'])->name('organizations.pages.update');
+        Route::patch('organizations/{organization}/pages/{webpage}/details', [OrganizationWebpageController::class, 'updateDetails'])->name('organizations.pages.update-details');
+        Route::post('organizations/{organization}/pages/{webpage}/publish', [OrganizationWebpageController::class, 'publish'])->name('organizations.pages.publish');
+        Route::delete('organizations/{organization}/pages/{webpage}/publish', [OrganizationWebpageController::class, 'unpublish'])->name('organizations.pages.unpublish');
+        Route::patch('organizations/{organization}/pages/{webpage}/home', [OrganizationWebpageController::class, 'makeHome'])->name('organizations.pages.make-home');
+        Route::delete('organizations/{organization}/pages/{webpage}', [OrganizationWebpageController::class, 'destroy'])->name('organizations.pages.destroy');
     });
 });

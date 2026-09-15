@@ -20,7 +20,7 @@ class DashboardController extends Controller
         $businesses = Organization::query()
             ->whereKey($memberships->keys())
             ->withCount('places')
-            ->with('webpage')
+            ->with('webpages')
             ->orderBy('name')
             ->get()
             ->map(fn (Organization $organization) => [
@@ -29,7 +29,7 @@ class DashboardController extends Controller
                 'slug' => $organization->slug,
                 'role' => $memberships[$organization->id]->role,
                 'is_profile_complete' => filled($organization->description) && $organization->places_count > 0,
-                'is_page_published' => $organization->webpage?->isPublished() ?? false,
+                'is_page_published' => $organization->homePage()?->isPublished() ?? false,
             ]);
 
         return Inertia::render('dashboard', [

@@ -67,9 +67,20 @@ test('a business with a published page is marked published', function () {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
-    Webpage::factory()->published()->for($organization)->create();
+    Webpage::factory()->home()->published()->for($organization)->create();
 
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertInertia(fn ($page) => $page->where('businesses.0.is_page_published', true));
+});
+
+test('a published page that is not the home page does not count as published', function () {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->for($user)->for($organization)->create();
+    Webpage::factory()->published()->for($organization)->create();
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn ($page) => $page->where('businesses.0.is_page_published', false));
 });

@@ -11,19 +11,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * An organization's public listing page. `draft_content` is what the owner is
- * working on; `published_content` is the snapshot customers actually see.
+ * One of an organization's public pages. `draft_content` is what the owner is
+ * working on; `published_content` is the snapshot customers actually see. An
+ * organization can have several pages; exactly one is `is_home` and is served
+ * at the organization's bare URL, the rest at their own slug.
  *
  * @property string $id
  * @property string $organization_id
+ * @property string $slug
  * @property string|null $title
+ * @property bool $is_home
  * @property array<string, mixed>|null $draft_content
  * @property array<string, mixed>|null $published_content
  * @property Carbon|null $published_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['title', 'draft_content', 'published_content', 'published_at'])]
+#[Fillable(['slug', 'title', 'is_home', 'draft_content', 'published_content', 'published_at'])]
 class Webpage extends Model
 {
     /** @use HasFactory<WebpageFactory> */
@@ -37,6 +41,7 @@ class Webpage extends Model
     protected function casts(): array
     {
         return [
+            'is_home' => 'boolean',
             'draft_content' => 'array',
             'published_content' => 'array',
             'published_at' => 'datetime',

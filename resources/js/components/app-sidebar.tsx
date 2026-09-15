@@ -60,8 +60,8 @@ export function AppSidebar() {
                   icon: Store,
               },
               {
-                  title: 'Your page',
-                  href: organizations.page.edit(organization.slug),
+                  title: 'Website Builder',
+                  href: organizations.pages.index(organization.slug),
                   icon: LayoutGrid,
               },
               {

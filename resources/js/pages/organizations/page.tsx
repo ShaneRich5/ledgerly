@@ -12,7 +12,10 @@ import organizations from '@/routes/organizations';
 import type { Organization, PageData } from '@/types';
 
 type WebpageProps = {
+    id: string;
+    slug: string;
     title: string | null;
+    is_home: boolean;
     draft_content: Data | null;
     published_at: string | null;
     has_unpublished_changes: boolean;
@@ -67,11 +70,16 @@ export default function OrganizationPage({
     const config = useMemo(() => createPageConfig(pageData), [pageData]);
     const [saving, setSaving] = useState(false);
 
+    const routeParams = {
+        organization: organization.slug,
+        webpage: webpage.id,
+    };
+
     const saveDraft = (data: Data, then?: () => void) => {
         setSaving(true);
 
         router.patch(
-            organizations.page.update(organization.slug).url,
+            organizations.pages.update(routeParams).url,
             { draft_content: data, title: webpage.title },
             {
                 preserveScroll: true,
@@ -84,7 +92,7 @@ export default function OrganizationPage({
     const publish = (data: Data) => {
         saveDraft(data, () =>
             router.post(
-                organizations.page.publish(organization.slug).url,
+                organizations.pages.publish(routeParams).url,
                 {},
                 { preserveScroll: true },
             ),
@@ -93,12 +101,18 @@ export default function OrganizationPage({
 
     return (
         <>
-            <Head title={`${organization.name} page`} />
+            <Head title={`${organization.name} — ${webpage.title ?? 'Page'}`} />
 
             <div className="flex h-full flex-col">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
                     <div className="flex items-center gap-3">
-                        <h1 className="font-medium">Your page</h1>
+                        <h1 className="font-medium">
+                            {webpage.title ?? 'Untitled page'}
+                        </h1>
+
+                        {webpage.is_home && (
+                            <Badge variant="outline">Home</Badge>
+                        )}
 
                         {webpage.published_at ? (
                             <Badge variant="secondary">
@@ -126,8 +140,12 @@ export default function OrganizationPage({
                         )}
 
                         <Button variant="ghost" size="sm" asChild>
-                            <Link href={organizations.edit(organization.slug)}>
-                                Back to business
+                            <Link
+                                href={organizations.pages.index(
+                                    organization.slug,
+                                )}
+                            >
+                                Back to pages
                             </Link>
                         </Button>
                     </div>
@@ -148,8 +166,8 @@ export default function OrganizationPage({
                                     onPublish={publish}
                                     onUnpublish={() =>
                                         router.delete(
-                                            organizations.page.unpublish(
-                                                organization.slug,
+                                            organizations.pages.unpublish(
+                                                routeParams,
                                             ).url,
                                             { preserveScroll: true },
                                         )
@@ -164,7 +182,10 @@ export default function OrganizationPage({
     );
 }
 
-OrganizationPage.layout = (props: { organization: Organization }) => ({
+OrganizationPage.layout = (props: {
+    organization: Organization;
+    webpage: WebpageProps;
+}) => ({
     breadcrumbs: [
         { title: 'Businesses', href: organizations.index() },
         {
@@ -172,8 +193,15 @@ OrganizationPage.layout = (props: { organization: Organization }) => ({
             href: organizations.edit(props.organization.slug),
         },
         {
-            title: 'Your page',
-            href: organizations.page.edit(props.organization.slug),
+            title: 'Pages',
+            href: organizations.pages.index(props.organization.slug),
+        },
+        {
+            title: props.webpage.title ?? 'Untitled page',
+            href: organizations.pages.edit({
+                organization: props.organization.slug,
+                webpage: props.webpage.id,
+            }),
         },
     ],
 });

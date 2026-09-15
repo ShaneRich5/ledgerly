@@ -31,7 +31,7 @@ function BusinessCard({ business }: { business: DashboardBusiness }) {
         : !business.is_page_published
           ? {
                 label: 'Build your page',
-                href: organizations.page.edit(business.slug),
+                href: organizations.pages.index(business.slug),
             }
           : null;
 
@@ -66,9 +66,9 @@ function BusinessCard({ business }: { business: DashboardBusiness }) {
                     </Button>
                 ) : (
                     <Button size="sm" variant="secondary" asChild>
-                        <Link href={organizations.page.edit(business.slug)}>
+                        <Link href={organizations.pages.index(business.slug)}>
                             <ExternalLink className="h-4 w-4" />
-                            View your page
+                            View your pages
                         </Link>
                     </Button>
                 )}
