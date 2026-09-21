@@ -20,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
  */
 class PuckAiProxyController extends Controller
 {
-    private const AGENT_CONTEXT = <<<'TEXT'
+    private const string AGENT_CONTEXT = <<<'TEXT'
     This page is a public listing for a small business such as a food truck,
     pop-up, bakery or cafe. The reader is a customer deciding whether to visit.
     Write plainly, avoid marketing jargon, and keep pages short. Opening hours
@@ -31,9 +31,7 @@ class PuckAiProxyController extends Controller
     {
         $key = config('services.puck.key');
 
-        if (blank($key)) {
-            throw new ServiceUnavailableHttpException(message: 'Puck AI is not configured.');
-        }
+        throw_if(blank($key), ServiceUnavailableHttpException::class, message: 'Puck AI is not configured.');
 
         $upstream = Http::withHeaders([
             'x-api-key' => $key,

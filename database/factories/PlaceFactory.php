@@ -42,7 +42,7 @@ class PlaceFactory extends Factory
      */
     public function primary(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_primary' => true,
         ]);
     }
@@ -52,7 +52,7 @@ class PlaceFactory extends Factory
      */
     public function popup(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'name' => 'Saturday farmers market',
             'type' => PlaceType::Popup,
             'address_line1' => null,
@@ -69,7 +69,7 @@ class PlaceFactory extends Factory
      */
     public function online(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'name' => 'Online store',
             'type' => PlaceType::Online,
             'address_line1' => null,

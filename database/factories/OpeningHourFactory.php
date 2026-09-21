@@ -33,7 +33,7 @@ class OpeningHourFactory extends Factory
      */
     public function closed(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'opens_at' => null,
             'closes_at' => null,
             'is_closed' => true,

@@ -6,7 +6,7 @@ use App\Models\Organization;
 use App\Models\Place;
 use App\Models\User;
 
-test('a member can add an appearance at a one-off location', function () {
+test('a member can add an appearance at a one-off location', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -25,7 +25,7 @@ test('a member can add an appearance at a one-off location', function () {
     ]);
 });
 
-test('an appearance can point at one of the business\'s own locations instead', function () {
+test('an appearance can point at one of the business\'s own locations instead', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -43,7 +43,7 @@ test('an appearance can point at one of the business\'s own locations instead', 
     ]);
 });
 
-test('an appearance needs either a location name or one of the business\'s own places', function () {
+test('an appearance needs either a location name or one of the business\'s own places', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -56,7 +56,7 @@ test('an appearance needs either a location name or one of the business\'s own p
     expect($organization->appearances()->count())->toBe(0);
 });
 
-test('a place belonging to another organization cannot be used', function () {
+test('a place belonging to another organization cannot be used', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -70,7 +70,7 @@ test('a place belonging to another organization cannot be used', function () {
     $response->assertSessionHasErrors('place_id');
 });
 
-test('the end time must be after the start time', function () {
+test('the end time must be after the start time', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -84,7 +84,7 @@ test('the end time must be after the start time', function () {
     $response->assertSessionHasErrors('ends_at');
 });
 
-test('someone who is not a member cannot add an appearance', function () {
+test('someone who is not a member cannot add an appearance', function (): void {
     $outsider = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($organization)->create();
@@ -99,7 +99,7 @@ test('someone who is not a member cannot add an appearance', function () {
     expect($organization->appearances()->count())->toBe(0);
 });
 
-test('an appearance from another organization cannot be reached through this one', function () {
+test('an appearance from another organization cannot be reached through this one', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -112,7 +112,7 @@ test('an appearance from another organization cannot be reached through this one
     $this->assertModelExists($otherAppearance);
 });
 
-test('deleting the linked place keeps the appearance on record', function () {
+test('deleting the linked place keeps the appearance on record', function (): void {
     $organization = Organization::factory()->create();
     $place = Place::factory()->for($organization)->create();
     $appearance = Appearance::factory()->for($organization)->create(['place_id' => $place->id]);
@@ -124,7 +124,7 @@ test('deleting the linked place keeps the appearance on record', function () {
         ->place_id->toBeNull();
 });
 
-test('only appearances that have not started yet count as upcoming', function () {
+test('only appearances that have not started yet count as upcoming', function (): void {
     $organization = Organization::factory()->create();
     Appearance::factory()->past()->for($organization)->create();
     $upcoming = Appearance::factory()->for($organization)->create();

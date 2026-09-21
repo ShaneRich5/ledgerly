@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('opening_hours', function (Blueprint $table) {
+        Schema::create('opening_hours', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('place_id')->constrained()->cascadeOnDelete();
             $table->unsignedTinyInteger('day_of_week');

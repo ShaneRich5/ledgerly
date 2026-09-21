@@ -15,7 +15,7 @@ function draftContent(string $heading): array
     ];
 }
 
-test('a member can create a page, and the first one becomes home', function () {
+test('a member can create a page, and the first one becomes home', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -31,7 +31,7 @@ test('a member can create a page, and the first one becomes home', function () {
     expect($webpage)->is_home->toBeTrue();
 });
 
-test('a second page does not become home', function () {
+test('a second page does not become home', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -46,7 +46,7 @@ test('a second page does not become home', function () {
     expect($secondPage->is_home)->toBeFalse();
 });
 
-test('a slug already used by this organization is rejected', function () {
+test('a slug already used by this organization is rejected', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -57,7 +57,7 @@ test('a slug already used by this organization is rejected', function () {
         ->assertSessionHasErrors('slug');
 });
 
-test('a member can rename a page and change its address', function () {
+test('a member can rename a page and change its address', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -74,7 +74,7 @@ test('a member can rename a page and change its address', function () {
         ->slug->toBe('about-us');
 });
 
-test('renaming a page to a slug already used by another page on the same business is rejected', function () {
+test('renaming a page to a slug already used by another page on the same business is rejected', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -91,7 +91,7 @@ test('renaming a page to a slug already used by another page on the same busines
     expect($webpage->fresh()->slug)->toBe('about');
 });
 
-test('a page keeps its own slug when saved unchanged', function () {
+test('a page keeps its own slug when saved unchanged', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -105,7 +105,7 @@ test('a page keeps its own slug when saved unchanged', function () {
         ->assertSessionHasNoErrors();
 });
 
-test('someone who is not a member cannot rename a page', function () {
+test('someone who is not a member cannot rename a page', function (): void {
     $outsider = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($organization)->create();
@@ -121,7 +121,7 @@ test('someone who is not a member cannot rename a page', function () {
     expect($webpage->fresh()->title)->toBe('About');
 });
 
-test('saving a draft does not change what customers see', function () {
+test('saving a draft does not change what customers see', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -137,7 +137,7 @@ test('saving a draft does not change what customers see', function () {
         ->published_content->toBe($publishedContent);
 });
 
-test('publishing promotes the draft so customers see it', function () {
+test('publishing promotes the draft so customers see it', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -154,7 +154,7 @@ test('publishing promotes the draft so customers see it', function () {
         ->published_at->not->toBeNull();
 });
 
-test('unpublishing takes the page offline but keeps the draft', function () {
+test('unpublishing takes the page offline but keeps the draft', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -168,7 +168,7 @@ test('unpublishing takes the page offline but keeps the draft', function () {
         ->draft_content->not->toBeNull();
 });
 
-test('a draft without content is rejected', function () {
+test('a draft without content is rejected', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -179,7 +179,7 @@ test('a draft without content is rejected', function () {
         ->assertSessionHasErrors('draft_content.content');
 });
 
-test('someone who is not a member cannot create, edit, or publish a page', function () {
+test('someone who is not a member cannot create, edit, or publish a page', function (): void {
     $outsider = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($organization)->create();
@@ -196,7 +196,7 @@ test('someone who is not a member cannot create, edit, or publish a page', funct
     expect($webpage->fresh()->published_at)->toBeNull();
 });
 
-test('a member can make a different page the home page', function () {
+test('a member can make a different page the home page', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -209,7 +209,7 @@ test('a member can make a different page the home page', function () {
         ->and($wasHome->fresh()->is_home)->toBeFalse();
 });
 
-test('a member can delete a page', function () {
+test('a member can delete a page', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -220,7 +220,7 @@ test('a member can delete a page', function () {
     $this->assertModelMissing($webpage);
 });
 
-test('a page from another organization cannot be reached through this one', function () {
+test('a page from another organization cannot be reached through this one', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();

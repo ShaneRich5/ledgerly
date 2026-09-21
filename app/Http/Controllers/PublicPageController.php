@@ -31,9 +31,7 @@ class PublicPageController extends Controller
 
     private function render(Organization $organization, ?Webpage $webpage): Response
     {
-        if ($webpage === null || ! $webpage->isPublished()) {
-            throw new NotFoundHttpException;
-        }
+        throw_if(! $webpage instanceof Webpage || ! $webpage->isPublished(), NotFoundHttpException::class);
 
         return Inertia::render('public/page', [
             'organization' => $organization->only(['name', 'slug']),

@@ -5,7 +5,7 @@ use App\Models\Membership;
 use App\Models\Organization;
 use App\Models\User;
 
-test('an owner can add an existing user to the organization', function () {
+test('an owner can add an existing user to the organization', function (): void {
     $owner = User::factory()->create();
     $newMember = User::factory()->create();
     $organization = Organization::factory()->create();
@@ -25,7 +25,7 @@ test('an owner can add an existing user to the organization', function () {
     ]);
 });
 
-test('adding an email with no account is rejected', function () {
+test('adding an email with no account is rejected', function (): void {
     $owner = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->owner()->for($owner)->for($organization)->create();
@@ -39,7 +39,7 @@ test('adding an email with no account is rejected', function () {
     expect($organization->memberships()->count())->toBe(1);
 });
 
-test('adding someone who is already a member is rejected', function () {
+test('adding someone who is already a member is rejected', function (): void {
     $owner = User::factory()->create();
     $existing = User::factory()->create();
     $organization = Organization::factory()->create();
@@ -55,7 +55,7 @@ test('adding someone who is already a member is rejected', function () {
     expect($organization->memberships()->count())->toBe(2);
 });
 
-test('an editor cannot add or remove members', function () {
+test('an editor cannot add or remove members', function (): void {
     $editor = User::factory()->create();
     $outsider = User::factory()->create();
     $organization = Organization::factory()->create();
@@ -76,7 +76,7 @@ test('an editor cannot add or remove members', function () {
     expect($organization->memberships()->count())->toBe(2);
 });
 
-test('the last owner cannot be removed', function () {
+test('the last owner cannot be removed', function (): void {
     $owner = User::factory()->create();
     $organization = Organization::factory()->create();
     $ownerMembership = Membership::factory()->owner()->for($owner)->for($organization)->create();
@@ -90,7 +90,7 @@ test('the last owner cannot be removed', function () {
     $this->assertModelExists($ownerMembership);
 });
 
-test('the last owner cannot be demoted to editor', function () {
+test('the last owner cannot be demoted to editor', function (): void {
     $owner = User::factory()->create();
     $organization = Organization::factory()->create();
     $ownerMembership = Membership::factory()->owner()->for($owner)->for($organization)->create();
@@ -105,7 +105,7 @@ test('the last owner cannot be demoted to editor', function () {
     expect($ownerMembership->fresh()->role)->toBe(MembershipRole::Owner);
 });
 
-test('an owner can be demoted when another owner remains', function () {
+test('an owner can be demoted when another owner remains', function (): void {
     $owner = User::factory()->create();
     $organization = Organization::factory()->create();
     $ownerMembership = Membership::factory()->owner()->for($owner)->for($organization)->create();
@@ -120,7 +120,7 @@ test('an owner can be demoted when another owner remains', function () {
     expect($ownerMembership->fresh()->role)->toBe(MembershipRole::Editor);
 });
 
-test('a membership from another organization cannot be reached through this one', function () {
+test('a membership from another organization cannot be reached through this one', function (): void {
     $owner = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->owner()->for($owner)->for($organization)->create();

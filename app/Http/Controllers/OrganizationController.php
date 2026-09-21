@@ -30,7 +30,7 @@ class OrganizationController extends Controller
             ->withCount('places')
             ->orderBy('name')
             ->get()
-            ->map(fn (Organization $organization) => [
+            ->map(fn (Organization $organization): array => [
                 'id' => $organization->id,
                 'name' => $organization->name,
                 'slug' => $organization->slug,

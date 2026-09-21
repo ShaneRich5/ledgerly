@@ -6,7 +6,7 @@ use App\Models\Organization;
 use App\Models\Place;
 use App\Models\User;
 
-test('a member can replace a location\'s weekly hours', function () {
+test('a member can replace a location\'s weekly hours', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -33,7 +33,7 @@ test('a member can replace a location\'s weekly hours', function () {
     ]);
 });
 
-test('saving hours replaces the previous week rather than appending to it', function () {
+test('saving hours replaces the previous week rather than appending to it', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -50,7 +50,7 @@ test('saving hours replaces the previous week rather than appending to it', func
     expect($place->openingHours()->pluck('day_of_week')->all())->toBe([3]);
 });
 
-test('a split shift on the same day is allowed', function () {
+test('a split shift on the same day is allowed', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -68,7 +68,7 @@ test('a split shift on the same day is allowed', function () {
     expect($place->openingHours()->where('day_of_week', 5)->count())->toBe(2);
 });
 
-test('a day cannot be both closed and trading', function () {
+test('a day cannot be both closed and trading', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -86,7 +86,7 @@ test('a day cannot be both closed and trading', function () {
     expect($place->openingHours()->count())->toBe(0);
 });
 
-test('closing time must be after opening time', function () {
+test('closing time must be after opening time', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -102,7 +102,7 @@ test('closing time must be after opening time', function () {
     $response->assertSessionHasErrors('hours.0.closes_at');
 });
 
-test('someone who is not a member cannot update hours', function () {
+test('someone who is not a member cannot update hours', function (): void {
     $outsider = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($organization)->create();
@@ -113,7 +113,7 @@ test('someone who is not a member cannot update hours', function () {
         ->assertForbidden();
 });
 
-test('a place from another organization cannot be reached through this one', function () {
+test('a place from another organization cannot be reached through this one', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();

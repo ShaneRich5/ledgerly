@@ -14,7 +14,7 @@ class OrganizationPolicy
      */
     public function view(User $user, Organization $organization): bool
     {
-        return $this->membership($user, $organization) !== null;
+        return $this->membership($user, $organization) instanceof Membership;
     }
 
     /**
@@ -30,7 +30,7 @@ class OrganizationPolicy
      */
     public function update(User $user, Organization $organization): bool
     {
-        return $this->membership($user, $organization) !== null;
+        return $this->membership($user, $organization) instanceof Membership;
     }
 
     /**

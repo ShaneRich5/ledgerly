@@ -9,7 +9,7 @@ use App\Http\Controllers\OrganizationWebpageController;
 use App\Http\Controllers\PuckAiProxyController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('organizations', [OrganizationController::class, 'index'])->name('organizations.index');
     Route::get('organizations/create', [OrganizationController::class, 'create'])->name('organizations.create');
     Route::post('organizations', [OrganizationController::class, 'store'])->name('organizations.store');
@@ -26,7 +26,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->where('path', '.*')
         ->name('puck-ai.proxy');
 
-    Route::scopeBindings()->group(function () {
+    Route::scopeBindings()->group(function (): void {
         Route::get('organizations/{organization}/members', [OrganizationMembershipController::class, 'index'])->name('organizations.members.index');
         Route::post('organizations/{organization}/members', [OrganizationMembershipController::class, 'store'])->name('organizations.members.store');
         Route::patch('organizations/{organization}/members/{membership}', [OrganizationMembershipController::class, 'update'])->name('organizations.members.update');

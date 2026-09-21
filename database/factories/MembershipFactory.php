@@ -32,7 +32,7 @@ class MembershipFactory extends Factory
      */
     public function owner(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'role' => MembershipRole::Owner,
         ]);
     }

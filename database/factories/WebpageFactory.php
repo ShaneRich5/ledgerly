@@ -26,7 +26,7 @@ class WebpageFactory extends Factory
             'slug' => Str::slug($title).'-'.fake()->unique()->numberBetween(1, 999999),
             'title' => $title,
             'is_home' => false,
-            'draft_content' => self::content('Welcome'),
+            'draft_content' => $this->content('Welcome'),
             'published_content' => null,
             'published_at' => null,
         ];
@@ -37,7 +37,7 @@ class WebpageFactory extends Factory
      */
     public function home(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'slug' => 'home',
             'is_home' => true,
         ]);
@@ -48,7 +48,7 @@ class WebpageFactory extends Factory
      */
     public function published(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'published_content' => $attributes['draft_content'],
             'published_at' => now(),
         ]);
@@ -59,9 +59,9 @@ class WebpageFactory extends Factory
      */
     public function withUnpublishedChanges(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'draft_content' => self::content('Now serving pastries'),
-            'published_content' => self::content('Welcome'),
+        return $this->state(fn (array $attributes): array => [
+            'draft_content' => $this->content('Now serving pastries'),
+            'published_content' => $this->content('Welcome'),
             'published_at' => now(),
         ]);
     }
@@ -71,7 +71,7 @@ class WebpageFactory extends Factory
      *
      * @return array<string, mixed>
      */
-    private static function content(string $heading): array
+    private function content(string $heading): array
     {
         return [
             'content' => [

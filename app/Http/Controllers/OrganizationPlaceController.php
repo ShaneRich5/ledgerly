@@ -25,7 +25,7 @@ class OrganizationPlaceController extends Controller
             'organization' => $organization->only(['id', 'name', 'slug']),
             'places' => $organization->places()->orderByDesc('is_primary')->orderBy('name')->get(),
             'placeTypes' => array_map(
-                fn (PlaceType $type) => ['value' => $type->value, 'label' => ucfirst($type->value)],
+                fn (PlaceType $type): array => ['value' => $type->value, 'label' => ucfirst($type->value)],
                 PlaceType::cases(),
             ),
             'canEdit' => Gate::allows('update', $organization),

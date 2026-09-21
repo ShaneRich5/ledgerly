@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('appearances', function (Blueprint $table) {
+        Schema::create('appearances', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('organization_id')->constrained()->cascadeOnDelete();
             // Nullable and set-null-on-delete: a one-off appearance often has no

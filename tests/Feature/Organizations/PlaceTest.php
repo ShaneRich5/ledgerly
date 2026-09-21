@@ -6,7 +6,7 @@ use App\Models\Organization;
 use App\Models\Place;
 use App\Models\User;
 
-test('a member can add a location', function () {
+test('a member can add a location', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -30,7 +30,7 @@ test('a member can add a location', function () {
     ]);
 });
 
-test('a popup location can be added without an address', function () {
+test('a popup location can be added without an address', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -50,7 +50,7 @@ test('a popup location can be added without an address', function () {
     ]);
 });
 
-test('an unknown place type is rejected', function () {
+test('an unknown place type is rejected', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -64,7 +64,7 @@ test('an unknown place type is rejected', function () {
     expect($organization->places()->count())->toBe(0);
 });
 
-test('an invalid timezone is rejected', function () {
+test('an invalid timezone is rejected', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -78,7 +78,7 @@ test('an invalid timezone is rejected', function () {
     $response->assertSessionHasErrors('timezone');
 });
 
-test('promoting a location to the main one demotes the previous main location', function () {
+test('promoting a location to the main one demotes the previous main location', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();
@@ -95,7 +95,7 @@ test('promoting a location to the main one demotes the previous main location', 
         ->and($wasPrimary->fresh()->is_primary)->toBeFalse();
 });
 
-test('someone who is not a member cannot add a location', function () {
+test('someone who is not a member cannot add a location', function (): void {
     $outsider = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($organization)->create();
@@ -110,7 +110,7 @@ test('someone who is not a member cannot add a location', function () {
     expect($organization->places()->count())->toBe(0);
 });
 
-test('a location from another organization cannot be reached through this one', function () {
+test('a location from another organization cannot be reached through this one', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
     Membership::factory()->for($user)->for($organization)->create();

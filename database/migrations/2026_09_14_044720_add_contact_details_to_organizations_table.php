@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('organizations', function (Blueprint $table) {
+        Schema::table('organizations', function (Blueprint $table): void {
             $table->string('phone')->nullable()->after('description');
             $table->string('email')->nullable()->after('phone');
             $table->json('links')->nullable()->after('email');
@@ -23,7 +23,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('organizations', function (Blueprint $table) {
+        Schema::table('organizations', function (Blueprint $table): void {
             $table->dropColumn(['phone', 'email', 'links']);
         });
     }

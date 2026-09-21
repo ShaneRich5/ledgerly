@@ -3,7 +3,7 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
 
-test('a guest cannot reach the proxy and spend AI credits', function () {
+test('a guest cannot reach the proxy and spend AI credits', function (): void {
     Http::preventStrayRequests();
 
     // Paths under api/* render JSON rather than redirecting, which suits the
@@ -12,7 +12,7 @@ test('a guest cannot reach the proxy and spend AI credits', function () {
         ->assertUnauthorized();
 });
 
-test('the proxy reports unavailable when no key is configured', function () {
+test('the proxy reports unavailable when no key is configured', function (): void {
     config(['services.puck.key' => null]);
     Http::preventStrayRequests();
 
@@ -21,7 +21,7 @@ test('the proxy reports unavailable when no key is configured', function () {
         ->assertServiceUnavailable();
 });
 
-test('the request is forwarded to puck cloud with the server-side key', function () {
+test('the request is forwarded to puck cloud with the server-side key', function (): void {
     config([
         'services.puck.key' => 'test-key',
         'services.puck.host' => 'https://cloud.example.test/api',
@@ -39,15 +39,13 @@ test('the request is forwarded to puck cloud with the server-side key', function
         ->assertHeader('content-type', 'text/event-stream; charset=utf-8')
         ->assertHeader('x-vercel-ai-ui-message-stream', 'v1');
 
-    Http::assertSent(function ($request) {
-        return $request->url() === 'https://cloud.example.test/api/chat'
-            && $request->hasHeader('x-api-key', 'test-key')
-            && $request->hasHeader('puck-api-version', 'v2')
-            && $request['chatId'] === 'abc';
-    });
+    Http::assertSent(fn ($request): bool => $request->url() === 'https://cloud.example.test/api/chat'
+        && $request->hasHeader('x-api-key', 'test-key')
+        && $request->hasHeader('puck-api-version', 'v2')
+        && $request['chatId'] === 'abc');
 });
 
-test('the client can request design mode', function () {
+test('the client can request design mode', function (): void {
     config([
         'services.puck.key' => 'test-key',
         'services.puck.host' => 'https://cloud.example.test/api',
@@ -59,10 +57,10 @@ test('the client can request design mode', function () {
     $this->actingAs(User::factory()->create())
         ->post('/api/puck/chat', ['messages' => [], 'mode' => 'design']);
 
-    Http::assertSent(fn ($request) => $request['mode'] === 'design');
+    Http::assertSent(fn ($request): bool => $request['mode'] === 'design');
 });
 
-test('generated components can never include scripts, even in design mode', function () {
+test('generated components can never include scripts, even in design mode', function (): void {
     config([
         'services.puck.key' => 'test-key',
         'services.puck.host' => 'https://cloud.example.test/api',
@@ -74,11 +72,11 @@ test('generated components can never include scripts, even in design mode', func
     $this->actingAs(User::factory()->create())
         ->post('/api/puck/chat', ['messages' => [], 'mode' => 'design']);
 
-    Http::assertSent(fn ($request) => $request['designMode']['allowed'] === true
+    Http::assertSent(fn ($request): bool => $request['designMode']['allowed'] === true
         && $request['designMode']['scripts'] === false);
 });
 
-test('nested plugin endpoints map onto the matching cloud path', function () {
+test('nested plugin endpoints map onto the matching cloud path', function (): void {
     config([
         'services.puck.key' => 'test-key',
         'services.puck.host' => 'https://cloud.example.test/api',
@@ -91,11 +89,11 @@ test('nested plugin endpoints map onto the matching cloud path', function () {
         ->post('/api/puck/chat/attachments', []);
 
     Http::assertSent(
-        fn ($request) => $request->url() === 'https://cloud.example.test/api/chat/attachments',
+        fn ($request): bool => $request->url() === 'https://cloud.example.test/api/chat/attachments',
     );
 });
 
-test('an upstream failure surfaces as unavailable rather than a broken stream', function () {
+test('an upstream failure surfaces as unavailable rather than a broken stream', function (): void {
     config([
         'services.puck.key' => 'test-key',
         'services.puck.host' => 'https://cloud.example.test/api',

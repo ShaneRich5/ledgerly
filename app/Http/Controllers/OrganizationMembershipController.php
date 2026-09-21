@@ -25,7 +25,7 @@ class OrganizationMembershipController extends Controller
         $members = $organization->memberships()
             ->with('user')
             ->get()
-            ->map(fn (Membership $membership) => [
+            ->map(fn (Membership $membership): array => [
                 'id' => $membership->id,
                 'name' => $membership->user->name,
                 'email' => $membership->user->email,
