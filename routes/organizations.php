@@ -33,7 +33,9 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         Route::delete('organizations/{organization}/members/{membership}', [OrganizationMembershipController::class, 'destroy'])->name('organizations.members.destroy');
 
         Route::get('organizations/{organization}/places', [OrganizationPlaceController::class, 'index'])->name('organizations.places.index');
+        Route::get('organizations/{organization}/places/create', [OrganizationPlaceController::class, 'create'])->name('organizations.places.create');
         Route::post('organizations/{organization}/places', [OrganizationPlaceController::class, 'store'])->name('organizations.places.store');
+        Route::get('organizations/{organization}/places/{place}', [OrganizationPlaceController::class, 'edit'])->name('organizations.places.edit');
         Route::patch('organizations/{organization}/places/{place}', [OrganizationPlaceController::class, 'update'])->name('organizations.places.update');
         Route::delete('organizations/{organization}/places/{place}', [OrganizationPlaceController::class, 'destroy'])->name('organizations.places.destroy');
 
