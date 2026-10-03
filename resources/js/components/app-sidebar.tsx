@@ -1,11 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import {
-    CalendarClock,
-    LayoutGrid,
-    MapPin,
-    Store,
-    Users,
-} from 'lucide-react';
+import { CalendarClock, LayoutGrid, MapPin, Store, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -20,6 +14,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useCurrentUrl } from '@/hooks/use-current-url';
 import { dashboard } from '@/routes';
 import organizations from '@/routes/organizations';
 import type { NavItem, Organization } from '@/types';
@@ -38,6 +33,7 @@ type SidebarPageProps = {
  */
 export function AppSidebar() {
     const { organization } = usePage<SidebarPageProps>().props;
+    const { isCurrentOrParentUrl } = useCurrentUrl();
 
     const businessNavItems: NavItem[] = organization
         ? [
@@ -55,6 +51,10 @@ export function AppSidebar() {
                   title: 'Locations',
                   href: organizations.places.index(organization.slug),
                   icon: MapPin,
+                  // Stays highlighted on a single location's pages too.
+                  isActive: isCurrentOrParentUrl(
+                      organizations.places.index(organization.slug),
+                  ),
               },
               {
                   title: 'Appearances',

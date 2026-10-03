@@ -6,6 +6,21 @@ use App\Models\Organization;
 use App\Models\Place;
 use App\Models\User;
 
+test('a member can open the hours for a location', function (): void {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->for($user)->for($organization)->create();
+    $place = Place::factory()->for($organization)->create();
+    OpeningHour::factory()->for($place)->create(['day_of_week' => 1]);
+
+    $this->actingAs($user)
+        ->get(route('organizations.places.hours.edit', [$organization, $place]))
+        ->assertInertia(fn ($page) => $page
+            ->component('organizations/places/hours')
+            ->where('place.id', $place->id)
+            ->has('hours', 1));
+});
+
 test('a member can replace a location\'s weekly hours', function (): void {
     $user = User::factory()->create();
     $organization = Organization::factory()->create();
