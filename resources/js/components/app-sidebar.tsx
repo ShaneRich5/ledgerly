@@ -1,8 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
-    BookOpen,
     CalendarClock,
-    FolderGit2,
     LayoutGrid,
     MapPin,
     Store,
@@ -26,18 +24,7 @@ import { dashboard } from '@/routes';
 import organizations from '@/routes/organizations';
 import type { NavItem, Organization } from '@/types';
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
+const footerNavItems: NavItem[] = [];
 
 type SidebarPageProps = {
     organization?: Organization;

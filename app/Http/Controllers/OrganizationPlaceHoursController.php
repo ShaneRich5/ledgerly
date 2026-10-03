@@ -20,9 +20,9 @@ class OrganizationPlaceHoursController extends Controller
     {
         Gate::authorize('view', $organization);
 
-        return Inertia::render('organizations/hours', [
+        return Inertia::render('organizations/places/hours', [
             'organization' => $organization->only(['id', 'name', 'slug']),
-            'place' => $place->only(['id', 'name']),
+            'place' => $place,
             'hours' => $place->openingHours()->orderBy('day_of_week')->get(),
             'canEdit' => Gate::allows('update', $organization),
         ]);
