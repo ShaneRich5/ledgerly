@@ -33,7 +33,11 @@ app.use(
         // one it's named after — both must be allowed or the browser's actual
         // preflight fails even though a manual one restricted to Content-Type
         // would appear to succeed.
-        allowHeaders: ['Content-Type', 'Puck-Api-Version', 'X-Puck-Plugin-Ai-Version'],
+        allowHeaders: [
+            'Content-Type',
+            'Puck-Api-Version',
+            'X-Puck-Plugin-Ai-Version',
+        ],
     }),
 );
 
