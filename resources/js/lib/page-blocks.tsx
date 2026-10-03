@@ -1,30 +1,6 @@
 import type { Config } from '@puckeditor/core';
+import { dayNames, formatTime } from '@/lib/places';
 import type { OpeningHour, PageData, PlaceWithHours } from '@/types';
-
-const dayNames = [
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-];
-
-function formatTime(value: string | null): string {
-    if (!value) {
-        return '';
-    }
-
-    const [hours, minutes] = value.split(':');
-    const hour = Number(hours);
-    const suffix = hour < 12 ? 'am' : 'pm';
-    const displayHour = hour % 12 === 0 ? 12 : hour % 12;
-
-    return minutes === '00'
-        ? `${displayHour}${suffix}`
-        : `${displayHour}:${minutes}${suffix}`;
-}
 
 function describeAddress(place: PlaceWithHours): string {
     const parts = [

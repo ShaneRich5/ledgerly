@@ -1,23 +1,18 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Head, router } from '@inertiajs/react';
+import { Copy, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
+import PlaceHeader from '@/components/place-header';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { dayNames, mondayFirst } from '@/lib/places';
 import organizations from '@/routes/organizations';
-import type { OpeningHour, Organization } from '@/types';
+import type { OpeningHour, Organization, Place } from '@/types';
 
-const dayNames = [
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-];
+/** Tuesday to Friday, the days "Copy Monday to weekdays" overwrites. */
+const weekdaysAfterMonday = [2, 3, 4, 5];
 
 type Shift = { opensAt: string; closesAt: string };
 
@@ -90,7 +85,7 @@ export default function OrganizationPlaceHours({
     canEdit,
 }: {
     organization: Organization;
-    place: { id: string; name: string | null };
+    place: Place;
     hours: OpeningHour[];
     canEdit: boolean;
 }) {
@@ -131,6 +126,21 @@ export default function OrganizationPlaceHours({
         });
     };
 
+    const copyMondayToWeekdays = () => {
+        setWeek((current) =>
+            current.map((day, index) =>
+                weekdaysAfterMonday.includes(index)
+                    ? {
+                          ...current[1],
+                          shifts: current[1].shifts.map((shift) => ({
+                              ...shift,
+                          })),
+                      }
+                    : day,
+            ),
+        );
+    };
+
     const save = () => {
         setSaving(true);
 
@@ -149,26 +159,164 @@ export default function OrganizationPlaceHours({
             <Head title={`${place.name ?? 'Location'} hours`} />
 
             <div className="space-y-6 p-4">
-                <Heading
-                    variant="small"
-                    title={`Hours for ${place.name ?? 'this location'}`}
-                    description="Leave a day with no shifts and not marked closed if you're not sure yet."
-                />
+                <PlaceHeader organization={organization} place={place} />
 
-                <div className="space-y-4">
-                    {dayNames.map((dayName, dayOfWeek) => {
-                        const day = week[dayOfWeek];
+                <div className="max-w-3xl space-y-4">
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                        <Heading
+                            variant="small"
+                            title="Weekly hours"
+                            description={
+                                place.timezone
+                                    ? `Times are in ${place.timezone}. Leave a day blank if you're not sure yet.`
+                                    : "Leave a day blank if you're not sure yet."
+                            }
+                        />
 
-                        return (
-                            <div
-                                key={dayOfWeek}
-                                className="space-y-3 rounded-xl border p-4"
+                        {canEdit && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={copyMondayToWeekdays}
                             >
-                                <div className="flex items-center justify-between gap-3">
-                                    <p className="font-medium">{dayName}</p>
+                                <Copy className="h-4 w-4" />
+                                Copy Monday to weekdays
+                            </Button>
+                        )}
+                    </div>
+
+                    <div className="divide-y rounded-xl border">
+                        {mondayFirst.map((dayOfWeek) => {
+                            const day = week[dayOfWeek];
+                            const dayName = dayNames[dayOfWeek];
+
+                            return (
+                                <div
+                                    key={dayOfWeek}
+                                    className="grid gap-3 p-4 sm:grid-cols-[8rem_1fr_auto] sm:items-start"
+                                >
+                                    <p className="font-medium sm:pt-1.5">
+                                        {dayName}
+                                    </p>
+
+                                    {day.isClosed ? (
+                                        canEdit ? (
+                                            <Input
+                                                placeholder="Optional note, e.g. Closed for the season"
+                                                aria-label={`${dayName} closed note`}
+                                                value={day.note}
+                                                onChange={(event) =>
+                                                    updateDay(dayOfWeek, {
+                                                        note: event.target
+                                                            .value,
+                                                    })
+                                                }
+                                            />
+                                        ) : (
+                                            <p className="text-muted-foreground text-sm sm:pt-1.5">
+                                                Closed
+                                                {day.note && ` — ${day.note}`}
+                                            </p>
+                                        )
+                                    ) : (
+                                        <div className="space-y-2">
+                                            {day.shifts.length === 0 && (
+                                                <p className="text-muted-foreground text-sm sm:pt-1.5">
+                                                    No hours set
+                                                </p>
+                                            )}
+
+                                            {day.shifts.map(
+                                                (shift, shiftIndex) => (
+                                                    <div
+                                                        key={shiftIndex}
+                                                        className="flex items-center gap-2"
+                                                    >
+                                                        <Input
+                                                            type="time"
+                                                            aria-label={`${dayName} opens`}
+                                                            value={
+                                                                shift.opensAt
+                                                            }
+                                                            disabled={!canEdit}
+                                                            onChange={(event) =>
+                                                                updateShift(
+                                                                    dayOfWeek,
+                                                                    shiftIndex,
+                                                                    {
+                                                                        opensAt:
+                                                                            event
+                                                                                .target
+                                                                                .value,
+                                                                    },
+                                                                )
+                                                            }
+                                                            className="w-32"
+                                                        />
+                                                        <span className="text-muted-foreground text-sm">
+                                                            to
+                                                        </span>
+                                                        <Input
+                                                            type="time"
+                                                            aria-label={`${dayName} closes`}
+                                                            value={
+                                                                shift.closesAt
+                                                            }
+                                                            disabled={!canEdit}
+                                                            onChange={(event) =>
+                                                                updateShift(
+                                                                    dayOfWeek,
+                                                                    shiftIndex,
+                                                                    {
+                                                                        closesAt:
+                                                                            event
+                                                                                .target
+                                                                                .value,
+                                                                    },
+                                                                )
+                                                            }
+                                                            className="w-32"
+                                                        />
+
+                                                        {canEdit && (
+                                                            <Button
+                                                                type="button"
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                aria-label={`Remove this ${dayName} shift`}
+                                                                onClick={() =>
+                                                                    removeShift(
+                                                                        dayOfWeek,
+                                                                        shiftIndex,
+                                                                    )
+                                                                }
+                                                            >
+                                                                <Trash2 className="h-4 w-4" />
+                                                            </Button>
+                                                        )}
+                                                    </div>
+                                                ),
+                                            )}
+
+                                            {canEdit && (
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() =>
+                                                        addShift(dayOfWeek)
+                                                    }
+                                                >
+                                                    <Plus className="h-4 w-4" />
+                                                    Add a shift
+                                                </Button>
+                                            )}
+                                        </div>
+                                    )}
 
                                     {canEdit && (
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex items-center gap-2 sm:pt-2">
                                             <Checkbox
                                                 id={`closed-${dayOfWeek}`}
                                                 checked={day.isClosed}
@@ -187,133 +335,16 @@ export default function OrganizationPlaceHours({
                                         </div>
                                     )}
                                 </div>
+                            );
+                        })}
+                    </div>
 
-                                {day.isClosed ? (
-                                    canEdit ? (
-                                        <Input
-                                            placeholder="Optional note, e.g. Closed for the season"
-                                            value={day.note}
-                                            onChange={(event) =>
-                                                updateDay(dayOfWeek, {
-                                                    note: event.target.value,
-                                                })
-                                            }
-                                        />
-                                    ) : (
-                                        <p className="text-muted-foreground text-sm">
-                                            Closed
-                                            {day.note && ` — ${day.note}`}
-                                        </p>
-                                    )
-                                ) : (
-                                    <div className="space-y-2">
-                                        {day.shifts.length === 0 && (
-                                            <p className="text-muted-foreground text-sm">
-                                                No hours set
-                                            </p>
-                                        )}
-
-                                        {day.shifts.map((shift, shiftIndex) => (
-                                            <div
-                                                key={shiftIndex}
-                                                className="flex items-center gap-2"
-                                            >
-                                                <Input
-                                                    type="time"
-                                                    aria-label={`${dayName} opens`}
-                                                    value={shift.opensAt}
-                                                    disabled={!canEdit}
-                                                    onChange={(event) =>
-                                                        updateShift(
-                                                            dayOfWeek,
-                                                            shiftIndex,
-                                                            {
-                                                                opensAt:
-                                                                    event.target
-                                                                        .value,
-                                                            },
-                                                        )
-                                                    }
-                                                    className="w-32"
-                                                />
-                                                <span className="text-muted-foreground text-sm">
-                                                    to
-                                                </span>
-                                                <Input
-                                                    type="time"
-                                                    aria-label={`${dayName} closes`}
-                                                    value={shift.closesAt}
-                                                    disabled={!canEdit}
-                                                    onChange={(event) =>
-                                                        updateShift(
-                                                            dayOfWeek,
-                                                            shiftIndex,
-                                                            {
-                                                                closesAt:
-                                                                    event.target
-                                                                        .value,
-                                                            },
-                                                        )
-                                                    }
-                                                    className="w-32"
-                                                />
-
-                                                {canEdit && (
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        aria-label={`Remove this ${dayName} shift`}
-                                                        onClick={() =>
-                                                            removeShift(
-                                                                dayOfWeek,
-                                                                shiftIndex,
-                                                            )
-                                                        }
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </Button>
-                                                )}
-                                            </div>
-                                        ))}
-
-                                        {canEdit && (
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() =>
-                                                    addShift(dayOfWeek)
-                                                }
-                                            >
-                                                <Plus className="h-4 w-4" />
-                                                Add a shift
-                                            </Button>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-                        );
-                    })}
-                </div>
-
-                {canEdit && (
-                    <div className="flex items-center gap-2">
+                    {canEdit && (
                         <Button disabled={saving} onClick={save}>
                             Save hours
                         </Button>
-
-                        <Button variant="ghost" asChild>
-                            <Link
-                                href={organizations.places.index(
-                                    organization.slug,
-                                )}
-                            >
-                                Back to locations
-                            </Link>
-                        </Button>
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
         </>
     );
@@ -321,7 +352,7 @@ export default function OrganizationPlaceHours({
 
 OrganizationPlaceHours.layout = (props: {
     organization: Organization;
-    place: { id: string; name: string | null };
+    place: Place;
 }) => ({
     breadcrumbs: [
         { title: 'Businesses', href: organizations.index() },
@@ -334,8 +365,8 @@ OrganizationPlaceHours.layout = (props: {
             href: organizations.places.index(props.organization.slug),
         },
         {
-            title: props.place.name ?? 'Hours',
-            href: organizations.places.hours.edit({
+            title: props.place.name ?? 'Location',
+            href: organizations.places.edit({
                 organization: props.organization.slug,
                 place: props.place.id,
             }),
