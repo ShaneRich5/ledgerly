@@ -28,3 +28,7 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+# Neon CLI's local link to a project and branch (neon init / neon checkout)
+.neon
+# Claude Code's temporary per-agent git worktrees
+/.claude/worktrees/
