@@ -11,17 +11,17 @@ MVP progress is tracked on the [Ledgerly MVP](https://github.com/users/ShaneRich
 - **Accounts:** registration, login, email verification, password reset, two-factor auth and passkeys (Laravel Fortify). Profile, security and appearance settings.
 - **Businesses (organizations):** a user can belong to several and switch between them. Each one has a name, a unique slug, a description, a phone number, an email address and a list of links.
 - **Team and roles:** members are an **Owner**, an **Admin** or an **Editor**. Each role grants named permissions (`App\Enums\Permission`), and policies check those permissions rather than role names.
-  - Owner: full control, including deleting the business and making other people owners.
-  - Admin: edits everything and manages admins and editors, but not owners.
-  - Editor: edits details, locations, hours and pages.
-  - An owner can never be demoted or removed by anyone except themselves.
+    - Owner: full control, including deleting the business and making other people owners.
+    - Admin: edits everything and manages admins and editors, but not owners.
+    - Editor: edits details, locations, hours and pages.
+    - An owner can never be demoted or removed by anyone except themselves.
 - **Locations (places):** each location is `physical`, `online` or `popup`, with an address, coordinates, timezone and notes. One location can be marked primary.
 - **Opening hours:** weekly hours for each location, one row per day of the week. A day can be marked closed and can have a note.
 - **Appearances:** one-off dated events, such as a festival this weekend or a market next week. An appearance can be linked to a saved location or just name its own spot.
 - **Page builder:** each business can have several pages, built with [Puck](https://puckeditor.com).
-  - Pages have a draft and a published version, and you can publish and unpublish them.
-  - One page is the home page, served at `/{slug}`. The others are served at `/{slug}/{page-slug}`.
-  - The built-in blocks are Heading, Text, Opening hours, Locations, Upcoming appearances and Contact. The data blocks read live from the business's records, so owners never retype their hours or address.
+    - Pages have a draft and a published version, and you can publish and unpublish them.
+    - One page is the home page, served at `/{slug}`. The others are served at `/{slug}/{page-slug}`.
+    - The built-in blocks are Heading, Text, Opening hours, Locations, Upcoming appearances and Contact. The data blocks read live from the business's records, so owners never retype their hours or address.
 - **AI page generation:** the Puck AI plugin can draft pages. Its requests go through a Laravel proxy so the Puck Cloud API key stays on the server.
 
 ## Tech stack
@@ -56,14 +56,14 @@ SQLite (app data + cache + sessions + jobs) ◄───────────
 - **Authorization.** [OrganizationPolicy](app/Policies/OrganizationPolicy.php) and [MembershipPolicy](app/Policies/MembershipPolicy.php) resolve the current user's `Membership` on the organization and check one of its permissions. Nested resources (places, hours, appearances, members, pages) use scoped route bindings, so a record can only be reached through the organization it belongs to.
 - **Public pages.** [PublicPageController](app/Http/Controllers/PublicPageController.php) renders a page's `published_content` together with `Organization::toPageData()`, which supplies the live hours, locations and appearances. The routes are catch-alls (`/{organization}` and `/{organization}/{slug}`), registered last so they never shadow an application route.
 - **Puck AI.**
-  - By default, the editor's AI plugin posts to `/api/puck/*` on the app's own origin. [PuckAiProxyController](app/Http/Controllers/PuckAiProxyController.php) adds the API key and the business context, then streams Puck Cloud's response back to the browser.
-  - Script generation is turned off, because generated `<script>` tags would run on the public pages customers see.
-  - The optional Node/Hono service in [services/puck-ai](services/puck-ai) does the same job and is only needed for custom agent tools. To use it, point `VITE_PUCK_AI_HOST` at the service.
+    - By default, the editor's AI plugin posts to `/api/puck/*` on the app's own origin. [PuckAiProxyController](app/Http/Controllers/PuckAiProxyController.php) adds the API key and the business context, then streams Puck Cloud's response back to the browser.
+    - Script generation is turned off, because generated `<script>` tags would run on the public pages customers see.
+    - The optional Node/Hono service in [services/puck-ai](services/puck-ai) does the same job and is only needed for custom agent tools. To use it, point `VITE_PUCK_AI_HOST` at the service.
 - **Frontend structure.**
-  - Pages: [resources/js/pages](resources/js/pages)
-  - Shared components and shadcn UI: [resources/js/components](resources/js/components)
-  - Layouts: [resources/js/layouts](resources/js/layouts)
-  - Puck block definitions: [resources/js/lib/page-blocks.tsx](resources/js/lib/page-blocks.tsx)
+    - Pages: [resources/js/pages](resources/js/pages)
+    - Shared components and shadcn UI: [resources/js/components](resources/js/components)
+    - Layouts: [resources/js/layouts](resources/js/layouts)
+    - Puck block definitions: [resources/js/lib/page-blocks.tsx](resources/js/lib/page-blocks.tsx)
 
 ## Database schema
 
@@ -76,16 +76,16 @@ users ─┬─< memberships >─── organizations ─┬─< places ──�
                                            └─< webpages
 ```
 
-| Table | Purpose | Notable columns |
-| --- | --- | --- |
-| `users` | Accounts | `email` (unique), two-factor columns |
-| `passkeys` | WebAuthn credentials for each user | `credential_id` (unique), `credential` (json), `last_used_at` |
-| `organizations` | A business | `slug` (unique, used as the route key), `description`, `phone`, `email`, `links` (json list of `{label, url}`) |
-| `memberships` | Links a user to an organization | `role`: `owner`, `admin` or `editor`. Unique on (`user_id`, `organization_id`) |
-| `places` | A location | `type`: `physical`, `online` or `popup`. Address fields, `latitude`/`longitude`, `timezone`, `notes`, `is_primary` |
-| `opening_hours` | Weekly hours for a place | `day_of_week` (0 = Sunday), `opens_at`, `closes_at`, `is_closed`, `note` |
-| `appearances` | A one-off dated event | `starts_at`, `ends_at`, `location_name`, and an optional `place_id` (set to null if that place is deleted). Indexed on (`organization_id`, `starts_at`) |
-| `webpages` | A public page | `slug` (unique per organization), `title`, `is_home`, `draft_content` / `published_content` (Puck JSON), `published_at` |
+| Table           | Purpose                            | Notable columns                                                                                                                                         |
+| --------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`         | Accounts                           | `email` (unique), two-factor columns                                                                                                                    |
+| `passkeys`      | WebAuthn credentials for each user | `credential_id` (unique), `credential` (json), `last_used_at`                                                                                           |
+| `organizations` | A business                         | `slug` (unique, used as the route key), `description`, `phone`, `email`, `links` (json list of `{label, url}`)                                          |
+| `memberships`   | Links a user to an organization    | `role`: `owner`, `admin` or `editor`. Unique on (`user_id`, `organization_id`)                                                                          |
+| `places`        | A location                         | `type`: `physical`, `online` or `popup`. Address fields, `latitude`/`longitude`, `timezone`, `notes`, `is_primary`                                      |
+| `opening_hours` | Weekly hours for a place           | `day_of_week` (0 = Sunday), `opens_at`, `closes_at`, `is_closed`, `note`                                                                                |
+| `appearances`   | A one-off dated event              | `starts_at`, `ends_at`, `location_name`, and an optional `place_id` (set to null if that place is deleted). Indexed on (`organization_id`, `starts_at`) |
+| `webpages`      | A public page                      | `slug` (unique per organization), `title`, `is_home`, `draft_content` / `published_content` (Puck JSON), `published_at`                                 |
 
 "One primary place" and "one home page" are enforced in the controllers, not by database constraints.
 
