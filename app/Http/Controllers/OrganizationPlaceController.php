@@ -26,7 +26,7 @@ class OrganizationPlaceController extends Controller
         return Inertia::render('organizations/places/index', [
             'organization' => $organization->only(['id', 'name', 'slug']),
             'places' => $organization->places()
-                ->with(['openingHours' => fn (HasMany $query) => $query->orderBy('day_of_week')->orderBy('opens_at')])
+                ->with(['openingHours' => fn (HasMany $query) => $query->orderBy('day_of_week')->oldest('opens_at')])
                 ->orderByDesc('is_primary')
                 ->orderBy('name')
                 ->get(),
