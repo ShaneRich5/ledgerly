@@ -62,6 +62,27 @@ return [
             'report' => false,
         ],
 
+        // Cloudflare R2, the default disk in production (FILESYSTEM_DISK=r2)
+        // because Render's local disk is wiped on every deploy. Its own R2_*
+        // variables keep it from picking up any AWS_* credentials.
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            // https://<account id>.r2.cloudflarestorage.com
+            'endpoint' => env('R2_ENDPOINT'),
+            // Only set once the bucket has a public custom domain.
+            'url' => env('R2_URL'),
+            'use_path_style_endpoint' => true,
+            // R2 doesn't accept every checksum the AWS SDK sends by default.
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            'throw' => false,
+            'report' => false,
+        ],
+
     ],
 
     /*

@@ -1,0 +1,60 @@
+# Production image: FrankenPHP serving Laravel on $PORT (Render sets it).
+
+FROM dunglas/frankenphp:1-php8.4-alpine AS base
+
+WORKDIR /app
+
+RUN install-php-extensions pdo_pgsql intl opcache
+
+# The image gives the binary cap_net_bind_service so it can bind :80/:443.
+# Hosts that don't grant that capability (Render) then refuse to exec it at
+# all ("Operation not permitted", exit 126). It listens on $PORT, above 1024,
+# so it doesn't need the capability.
+RUN apk add --no-cache --virtual .setcap libcap-utils \
+    && setcap -r /usr/local/bin/frankenphp \
+    && apk del .setcap
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# Build stage: Wayfinder's Vite plugin runs `php artisan wayfinder:generate`,
+# so the frontend has to build where PHP and vendor/ are available.
+FROM base AS build
+
+RUN apk add --no-cache libstdc++ libgcc
+COPY --from=node:24-alpine /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:24-alpine /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+RUN composer dump-autoload --optimize --no-dev
+
+# .env is not copied in, so VITE_PUCK_AI_HOST is unset and the editor's AI
+# panel talks to the Laravel proxy (/api/puck/chat) on the same origin.
+RUN npm run build
+
+# Runtime stage: app source plus the built vendor/ and assets, without Node.
+FROM base
+
+COPY . .
+COPY --from=build /app/vendor ./vendor
+COPY --from=build /app/bootstrap/cache ./bootstrap/cache
+COPY --from=build /app/public/build ./public/build
+
+ENV PORT=8000 \
+    RUN_MIGRATIONS=true
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD wget -qO- "http://127.0.0.1:${PORT}/up" > /dev/null || exit 1
+
+# Config is cached at start, not build, because env vars only exist at runtime.
+# Migrations run here because Render's pre-deploy command needs a paid plan;
+# set RUN_MIGRATIONS=false once there is more than one instance.
+CMD ["sh", "-c", "php artisan optimize && if [ \"$RUN_MIGRATIONS\" = true ]; then php artisan migrate --force; fi && exec frankenphp php-server --root public --listen \":${PORT}\""]
