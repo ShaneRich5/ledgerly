@@ -21,7 +21,7 @@ class OrganizationAppearanceController extends Controller
 
         return Inertia::render('organizations/appearances', [
             'organization' => $organization->only(['id', 'name', 'slug']),
-            'appearances' => $organization->appearances()->with('place')->orderByDesc('starts_at')->get(),
+            'appearances' => $organization->appearances()->with('place')->latest('starts_at')->get(),
             'places' => $organization->places()->orderBy('name')->get(['id', 'name']),
             'canEdit' => Gate::allows('update', $organization),
         ]);
