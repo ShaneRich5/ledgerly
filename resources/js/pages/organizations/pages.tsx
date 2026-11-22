@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useCan } from '@/hooks/use-can';
 import organizations from '@/routes/organizations';
 import type { Organization } from '@/types';
 
@@ -90,12 +91,12 @@ function PageDetailsForm({
 export default function OrganizationPages({
     organization,
     pages,
-    canEdit,
 }: {
     organization: Organization;
     pages: PageSummary[];
-    canEdit: boolean;
 }) {
+    const canEdit = useCan('organization.update');
+
     const [slug, setSlug] = useState('');
     const [slugEdited, setSlugEdited] = useState(false);
 

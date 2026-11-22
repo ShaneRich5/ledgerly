@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { Render, type Data } from '@puckeditor/core';
 import { useMemo } from 'react';
+import { useCan } from '@/hooks/use-can';
 import { createPageConfig } from '@/lib/page-blocks';
 import type { Organization, PageData } from '@/types';
 
@@ -9,16 +10,16 @@ export default function PublicPage({
     title,
     content,
     pageData,
-    canEdit,
     editUrl,
 }: {
     organization: Organization;
     title: string | null;
     content: Data | null;
     pageData: PageData;
-    canEdit: boolean;
     editUrl: string;
 }) {
+    const canEdit = useCan('organization.update');
+
     const config = useMemo(() => createPageConfig(pageData), [pageData]);
 
     return (

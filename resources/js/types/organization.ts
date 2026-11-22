@@ -1,6 +1,19 @@
 export type PlaceType = 'physical' | 'online' | 'popup';
 
-export type MembershipRole = 'owner' | 'editor';
+export type MembershipRole = 'owner' | 'admin' | 'editor';
+
+/** Mirrors App\Enums\Permission. */
+export type Permission =
+    | 'organization.update'
+    | 'organization.delete'
+    | 'members.manage'
+    | 'owners.manage';
+
+export type MembershipRoleOption = {
+    value: MembershipRole;
+    label: string;
+    description: string;
+};
 
 export type Organization = {
     id: string;
@@ -38,6 +51,9 @@ export type Member = {
     name: string;
     email: string;
     role: MembershipRole;
+    is_current_user: boolean;
+    can_update: boolean;
+    can_remove: boolean;
 };
 
 export type Place = {

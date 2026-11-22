@@ -14,16 +14,17 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useCan } from '@/hooks/use-can';
 import organizations from '@/routes/organizations';
 import type { Organization } from '@/types';
 
 export default function EditOrganization({
     organization,
-    canDelete,
 }: {
     organization: Organization;
-    canDelete: boolean;
 }) {
+    const canDelete = useCan('organization.delete');
+
     return (
         <>
             <Head title={`${organization.name} details`} />

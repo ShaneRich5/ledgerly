@@ -30,7 +30,6 @@ class OrganizationPlaceController extends Controller
                 ->orderByDesc('is_primary')
                 ->orderBy('name')
                 ->get(),
-            'canEdit' => Gate::allows('update', $organization),
         ]);
     }
 
@@ -79,7 +78,6 @@ class OrganizationPlaceController extends Controller
             'organization' => $organization->only(['id', 'name', 'slug']),
             'place' => $place,
             'placeTypes' => $this->placeTypeOptions(),
-            'canEdit' => Gate::allows('update', $organization),
         ]);
     }
 

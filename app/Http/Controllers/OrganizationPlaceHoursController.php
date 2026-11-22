@@ -24,7 +24,6 @@ class OrganizationPlaceHoursController extends Controller
             'organization' => $organization->only(['id', 'name', 'slug']),
             'place' => $place,
             'hours' => $place->openingHours()->orderBy('day_of_week')->get(),
-            'canEdit' => Gate::allows('update', $organization),
         ]);
     }
 

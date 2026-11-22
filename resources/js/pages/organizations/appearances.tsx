@@ -4,6 +4,7 @@ import AppearanceForm from '@/components/appearance-form';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useCan } from '@/hooks/use-can';
 import organizations from '@/routes/organizations';
 import type { Appearance, Organization } from '@/types';
 
@@ -25,13 +26,13 @@ export default function OrganizationAppearances({
     organization,
     appearances,
     places,
-    canEdit,
 }: {
     organization: Organization;
     appearances: Appearance[];
     places: { id: string; name: string | null }[];
-    canEdit: boolean;
 }) {
+    const canEdit = useCan('organization.update');
+
     return (
         <>
             <Head title={`${organization.name} appearances`} />

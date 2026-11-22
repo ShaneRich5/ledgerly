@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Organization;
 use App\Models\Webpage;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -38,7 +37,6 @@ class PublicPageController extends Controller
             'title' => $webpage->title,
             'content' => $webpage->published_content,
             'pageData' => $organization->toPageData(),
-            'canEdit' => Gate::allows('update', $organization),
             'editUrl' => route('organizations.pages.edit', [$organization, $webpage]),
         ]);
     }

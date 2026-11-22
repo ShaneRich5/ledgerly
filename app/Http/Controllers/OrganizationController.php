@@ -85,7 +85,6 @@ class OrganizationController extends Controller
 
         return Inertia::render('organizations/edit', [
             'organization' => $organization->only(['id', 'name', 'slug', 'description']),
-            'canDelete' => Gate::allows('delete', $organization),
         ]);
     }
 

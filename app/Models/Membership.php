@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MembershipRole;
+use App\Enums\Permission;
 use Database\Factories\MembershipFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -39,6 +40,20 @@ class Membership extends Model
         return [
             'role' => MembershipRole::class,
         ];
+    }
+
+    public function hasPermission(Permission $permission): bool
+    {
+        return $this->role->hasPermission($permission);
+    }
+
+    /**
+     * Whether this is the only owner left, who must stay so the business is never orphaned.
+     */
+    public function isLastOwner(): bool
+    {
+        return $this->role === MembershipRole::Owner
+            && $this->organization->memberships()->owners()->count() === 1;
     }
 
     /**
