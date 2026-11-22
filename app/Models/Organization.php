@@ -111,6 +111,15 @@ class Organization extends Model
     }
 
     /**
+     * The user's membership here, if they have one. Reads the loaded
+     * memberships so repeated policy checks in one request share one query.
+     */
+    public function membershipFor(User $user): ?Membership
+    {
+        return $this->memberships->firstWhere('user_id', $user->id);
+    }
+
+    /**
      * @return BelongsToMany<User, $this>
      */
     public function members(): BelongsToMany

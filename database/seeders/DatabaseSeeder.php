@@ -29,7 +29,12 @@ class DatabaseSeeder extends Seeder
             'email' => 'sam@example.com',
         ]);
 
-        $this->seedCoffeeTruck($owner, $editor);
+        $admin = User::factory()->create([
+            'name' => 'Jordan Lee',
+            'email' => 'jordan@example.com',
+        ]);
+
+        $this->seedCoffeeTruck($owner, $admin, $editor);
         $this->seedBakery($owner);
         $this->seedUnrelatedBusiness();
     }
@@ -37,7 +42,7 @@ class DatabaseSeeder extends Seeder
     /**
      * A mobile business: no storefront, trades from markets and events.
      */
-    private function seedCoffeeTruck(User $owner, User $editor): void
+    private function seedCoffeeTruck(User $owner, User $admin, User $editor): void
     {
         $coffee = Organization::factory()->create([
             'name' => 'Red Truck Coffee',
@@ -47,6 +52,7 @@ class DatabaseSeeder extends Seeder
 
         $coffee->memberships()->createMany([
             ['user_id' => $owner->id, 'role' => MembershipRole::Owner],
+            ['user_id' => $admin->id, 'role' => MembershipRole::Admin],
             ['user_id' => $editor->id, 'role' => MembershipRole::Editor],
         ]);
 

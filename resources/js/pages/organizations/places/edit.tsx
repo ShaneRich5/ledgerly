@@ -4,6 +4,7 @@ import Heading from '@/components/heading';
 import PlaceForm from '@/components/place-form';
 import PlaceHeader from '@/components/place-header';
 import { Button } from '@/components/ui/button';
+import { useCan } from '@/hooks/use-can';
 import organizations from '@/routes/organizations';
 import type { Organization, Place, PlaceTypeOption } from '@/types';
 
@@ -47,13 +48,13 @@ export default function EditPlace({
     organization,
     place,
     placeTypes,
-    canEdit,
 }: {
     organization: Organization;
     place: Place;
     placeTypes: PlaceTypeOption[];
-    canEdit: boolean;
 }) {
+    const canEdit = useCan('organization.update');
+
     const params = { organization: organization.slug, place: place.id };
 
     return (

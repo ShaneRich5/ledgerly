@@ -1,5 +1,5 @@
 import type { Auth } from '@/types/auth';
-import type { OrganizationOption } from '@/types/organization';
+import type { OrganizationOption, Permission } from '@/types/organization';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -14,6 +14,8 @@ declare module '@inertiajs/core' {
             auth: Auth;
             organizations: OrganizationOption[];
             sidebarOpen: boolean;
+            /** What the user may do in the business named in the URL; all false elsewhere. */
+            can: Record<Permission, boolean>;
             [key: string]: unknown;
         };
     }

@@ -9,6 +9,7 @@ use App\Models\Membership;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -18,24 +19,34 @@ class OrganizationMembershipController extends Controller
     /**
      * List the people who can manage the organization.
      */
-    public function index(Organization $organization): Response
+    public function index(Request $request, Organization $organization): Response
     {
         Gate::authorize('view', $organization);
 
-        $members = $organization->memberships()
-            ->with('user')
-            ->get()
+        $organization->load('memberships.user');
+
+        $members = $organization->memberships
+            ->each(fn (Membership $membership): Membership => $membership->setRelation('organization', $organization))
             ->map(fn (Membership $membership): array => [
                 'id' => $membership->id,
                 'name' => $membership->user->name,
                 'email' => $membership->user->email,
                 'role' => $membership->role,
+                'is_current_user' => $membership->user_id === $request->user()->id,
+                'can_update' => Gate::allows('update', $membership),
+                'can_remove' => Gate::allows('delete', $membership),
             ]);
 
         return Inertia::render('organizations/members', [
             'organization' => $organization->only(['id', 'name', 'slug']),
             'members' => $members,
-            'canManageMembers' => Gate::allows('manageMembers', $organization),
+            'roles' => collect(MembershipRole::cases())->map(fn (MembershipRole $role): array => [
+                'value' => $role,
+                'label' => $role->label(),
+                'description' => $role->description(),
+            ]),
+            'assignableRoles' => $organization->membershipFor($request->user())?->role->assignableRoles() ?? [],
+            'isSoleOwner' => $organization->membershipFor($request->user())?->isLastOwner() ?? false,
         ]);
     }
 
@@ -44,8 +55,6 @@ class OrganizationMembershipController extends Controller
      */
     public function store(StoreMembershipRequest $request, Organization $organization): RedirectResponse
     {
-        Gate::authorize('manageMembers', $organization);
-
         $user = User::where('email', $request->string('email'))->firstOrFail();
 
         $organization->memberships()->create([
@@ -63,8 +72,6 @@ class OrganizationMembershipController extends Controller
      */
     public function update(UpdateMembershipRequest $request, Organization $organization, Membership $membership): RedirectResponse
     {
-        Gate::authorize('manageMembers', $organization);
-
         $membership->update([
             'role' => $request->enum('role', MembershipRole::class),
         ]);
@@ -75,13 +82,13 @@ class OrganizationMembershipController extends Controller
     }
 
     /**
-     * Remove a member from the organization.
+     * Remove a member from the organization, or let a member leave it.
      */
-    public function destroy(Organization $organization, Membership $membership): RedirectResponse
+    public function destroy(Request $request, Organization $organization, Membership $membership): RedirectResponse
     {
-        Gate::authorize('manageMembers', $organization);
+        Gate::authorize('delete', $membership);
 
-        if ($this->isTheLastOwner($membership)) {
+        if ($membership->isLastOwner()) {
             return back()->withErrors([
                 'membership' => __('An organization must always have at least one owner.'),
             ]);
@@ -89,14 +96,14 @@ class OrganizationMembershipController extends Controller
 
         $membership->delete();
 
+        if ($membership->user_id === $request->user()->id) {
+            Inertia::flash('toast', ['type' => 'success', 'message' => __('You left :name.', ['name' => $organization->name])]);
+
+            return to_route('organizations.index');
+        }
+
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Member removed.')]);
 
         return to_route('organizations.members.index', $organization);
-    }
-
-    private function isTheLastOwner(Membership $membership): bool
-    {
-        return $membership->role === MembershipRole::Owner
-            && $membership->organization->memberships()->owners()->count() === 1;
     }
 }

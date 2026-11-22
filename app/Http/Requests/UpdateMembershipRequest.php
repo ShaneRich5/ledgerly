@@ -2,15 +2,27 @@
 
 namespace App\Http\Requests;
 
+use App\Concerns\MembershipRoleValidationRules;
 use App\Enums\MembershipRole;
 use App\Models\Membership;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Gate;
 
 class UpdateMembershipRequest extends FormRequest
 {
+    use MembershipRoleValidationRules;
+
+    /**
+     * Checked here rather than in the controller so that someone without
+     * access is refused before the role rules, which depend on their access, run.
+     */
+    public function authorize(): bool
+    {
+        return Gate::allows('update', $this->route('membership'));
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -20,17 +32,12 @@ class UpdateMembershipRequest extends FormRequest
     {
         return [
             'role' => [
-                'required',
-                Rule::enum(MembershipRole::class),
+                ...$this->assignableRoleRules(),
                 function (string $attribute, mixed $value, Closure $fail): void {
                     /** @var Membership $membership */
                     $membership = $this->route('membership');
 
-                    if ($value === MembershipRole::Owner->value) {
-                        return;
-                    }
-
-                    if ($this->wouldRemoveTheLastOwner($membership)) {
+                    if ($value !== MembershipRole::Owner->value && $membership->isLastOwner()) {
                         $fail(__('An organization must always have at least one owner.'));
                     }
                 },
@@ -38,12 +45,13 @@ class UpdateMembershipRequest extends FormRequest
         ];
     }
 
-    private function wouldRemoveTheLastOwner(Membership $membership): bool
+    /**
+     * Get the validation messages that apply to the request.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
     {
-        if ($membership->role !== MembershipRole::Owner) {
-            return false;
-        }
-
-        return $membership->organization->memberships()->owners()->count() === 1;
+        return $this->assignableRoleMessages();
     }
 }

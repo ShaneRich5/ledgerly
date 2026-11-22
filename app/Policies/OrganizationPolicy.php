@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Enums\MembershipRole;
+use App\Enums\Permission;
 use App\Models\Membership;
 use App\Models\Organization;
 use App\Models\User;
@@ -14,7 +14,7 @@ class OrganizationPolicy
      */
     public function view(User $user, Organization $organization): bool
     {
-        return $this->membership($user, $organization) instanceof Membership;
+        return $organization->membershipFor($user) instanceof Membership;
     }
 
     /**
@@ -30,7 +30,7 @@ class OrganizationPolicy
      */
     public function update(User $user, Organization $organization): bool
     {
-        return $this->membership($user, $organization) instanceof Membership;
+        return $this->hasPermission($user, $organization, Permission::OrganizationUpdate);
     }
 
     /**
@@ -38,7 +38,7 @@ class OrganizationPolicy
      */
     public function delete(User $user, Organization $organization): bool
     {
-        return $this->membership($user, $organization)?->role === MembershipRole::Owner;
+        return $this->hasPermission($user, $organization, Permission::OrganizationDelete);
     }
 
     /**
@@ -46,11 +46,11 @@ class OrganizationPolicy
      */
     public function manageMembers(User $user, Organization $organization): bool
     {
-        return $this->membership($user, $organization)?->role === MembershipRole::Owner;
+        return $this->hasPermission($user, $organization, Permission::MembersManage);
     }
 
-    private function membership(User $user, Organization $organization): ?Membership
+    private function hasPermission(User $user, Organization $organization, Permission $permission): bool
     {
-        return $organization->memberships->firstWhere('user_id', $user->id);
+        return $organization->membershipFor($user)?->hasPermission($permission) ?? false;
     }
 }

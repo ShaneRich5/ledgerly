@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useCan } from '@/hooks/use-can';
 import { dayNames, mondayFirst } from '@/lib/places';
 import organizations from '@/routes/organizations';
 import type { OpeningHour, Organization, Place } from '@/types';
@@ -82,13 +83,13 @@ export default function OrganizationPlaceHours({
     organization,
     place,
     hours,
-    canEdit,
 }: {
     organization: Organization;
     place: Place;
     hours: OpeningHour[];
-    canEdit: boolean;
 }) {
+    const canEdit = useCan('organization.update');
+
     const [week, setWeek] = useState<DayState[]>(() => buildWeek(hours));
     const [saving, setSaving] = useState(false);
 

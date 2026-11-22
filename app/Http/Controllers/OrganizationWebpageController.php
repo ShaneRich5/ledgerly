@@ -23,7 +23,6 @@ class OrganizationWebpageController extends Controller
         return Inertia::render('organizations/pages', [
             'organization' => $organization->only(['id', 'name', 'slug']),
             'pages' => $organization->webpages()->orderByDesc('is_home')->orderBy('title')->get(),
-            'canEdit' => Gate::allows('update', $organization),
         ]);
     }
 

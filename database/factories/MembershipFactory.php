@@ -28,6 +28,16 @@ class MembershipFactory extends Factory
     }
 
     /**
+     * Indicate that the member can manage people as well as edit.
+     */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'role' => MembershipRole::Admin,
+        ]);
+    }
+
+    /**
      * Indicate that the member owns the organization.
      */
     public function owner(): static

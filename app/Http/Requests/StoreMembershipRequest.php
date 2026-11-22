@@ -2,15 +2,27 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\MembershipRole;
+use App\Concerns\MembershipRoleValidationRules;
 use App\Models\Organization;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class StoreMembershipRequest extends FormRequest
 {
+    use MembershipRoleValidationRules;
+
+    /**
+     * Checked here rather than in the controller so that someone without
+     * access is refused before the role rules, which depend on their access, run.
+     */
+    public function authorize(): bool
+    {
+        return Gate::allows('manageMembers', $this->route('organization'));
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -36,7 +48,7 @@ class StoreMembershipRequest extends FormRequest
                     }
                 },
             ],
-            'role' => ['required', Rule::enum(MembershipRole::class)],
+            'role' => $this->assignableRoleRules(),
         ];
     }
 
@@ -49,6 +61,7 @@ class StoreMembershipRequest extends FormRequest
     {
         return [
             'email.exists' => __('No account exists with that email address.'),
+            ...$this->assignableRoleMessages(),
         ];
     }
 }
