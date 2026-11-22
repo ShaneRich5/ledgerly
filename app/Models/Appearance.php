@@ -63,7 +63,7 @@ class Appearance extends Model
     #[Scope]
     protected function upcoming(Builder $query): Builder
     {
-        return $query->where('starts_at', '>=', now())->orderBy('starts_at');
+        return $query->where('starts_at', '>=', now())->oldest('starts_at');
     }
 
     /**

@@ -4,6 +4,7 @@ import { ChevronRight, Globe, Plus, Store, Tent } from 'lucide-react';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useCan } from '@/hooks/use-can';
 import {
     describePlace,
     isOpenOn,
@@ -116,12 +117,12 @@ function PlaceCard({
 export default function OrganizationPlaces({
     organization,
     places,
-    canEdit,
 }: {
     organization: Organization;
     places: PlaceWithHours[];
-    canEdit: boolean;
 }) {
+    const canEdit = useCan('organization.update');
+
     return (
         <>
             <Head title={`${organization.name} locations`} />

@@ -2,7 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Permission;
+use App\Models\Organization;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -49,6 +52,25 @@ class HandleInertiaRequests extends Middleware
                 ->orderBy('name')
                 ->get(['organizations.id', 'organizations.name', 'organizations.slug']) ?? [],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'can' => fn (): array => $this->organizationPermissions($request),
         ];
+    }
+
+    /**
+     * What the user may do in the business named in the URL, keyed by
+     * permission. Every key is always present (false away from a business),
+     * so pages can read any permission without checking for it first.
+     *
+     * @return array<string, bool>
+     */
+    private function organizationPermissions(Request $request): array
+    {
+        $organization = $request->route('organization');
+
+        return collect(Permission::cases())
+            ->mapWithKeys(fn (Permission $permission): array => [
+                $permission->value => $organization instanceof Organization && Gate::allows($permission->value, $organization),
+            ])
+            ->all();
     }
 }

@@ -66,7 +66,7 @@ test('a member can open the page for a location', function (): void {
         ->assertInertia(fn ($page) => $page
             ->component('organizations/places/edit')
             ->where('place.id', $place->id)
-            ->where('canEdit', true));
+            ->where('can', fn ($can): bool => collect($can)->get('organization.update') === true));
 });
 
 test('someone who is not a member cannot open the page for a location', function (): void {
