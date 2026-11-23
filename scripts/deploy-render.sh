@@ -7,8 +7,8 @@
 #
 # One-time setup:
 #   1. Render dashboard → New → Blueprint → this repo (reads render.yaml).
-#      Leave DB_URL, APP_KEY and APP_URL blank there; this script sets
-#      them. Fill in the R2_* and PUCK_API_KEY values. The very
+#      Leave DB_URL and APP_KEY blank there; this script sets them.
+#      Fill in the R2_* and PUCK_API_KEY values. The very
 #      first deploy fails without them, which is expected.
 #   2. Render API key: Account settings → API Keys.
 #   3. Neon API key: Neon console → Account settings → API keys.
