@@ -2,66 +2,66 @@
 # The database is Neon, not Render Postgres. scripts/deploy-render.sh fills in
 # DB_URL, APP_KEY and APP_URL from Neon and Render, then deploys.
 services:
-  - type: web
-    name: ledgerly
-    runtime: docker
-    dockerfilePath: ./Dockerfile
-    # Free sleeps after 15 idle minutes (about a minute to wake) and can't run a
-    # pre-deploy command, so the image migrates on start. Starter stays awake.
-    plan: free
-    # Closest to Neon's us-east-1; every page makes several queries.
-    region: virginia
-    branch: main
-    autoDeploy: true
-    healthCheckPath: /up
-    envVars:
-      - key: APP_NAME
-        value: Ledgerly
-      - key: APP_ENV
-        value: production
-      - key: APP_DEBUG
-        value: "false"
-      - key: APP_KEY
-        sync: false
-      # Also the passkey relying party ID: passkeys registered on one host stop
-      # working if this changes, so settle the domain before inviting testers.
-      - key: APP_URL
-        sync: false
-      - key: LOG_CHANNEL
-        value: stderr
-      - key: LOG_LEVEL
-        value: info
-      - key: DB_CONNECTION
-        value: pgsql
-      # Neon's direct (unpooled) URL; low traffic doesn't need the pooler.
-      - key: DB_URL
-        sync: false
-      - key: SESSION_DRIVER
-        value: database
-      - key: SESSION_SECURE_COOKIE
-        value: "true"
-      - key: CACHE_STORE
-        value: database
-      # No worker process yet, so run jobs inline rather than queue them forever.
-      - key: QUEUE_CONNECTION
-        value: sync
-      # Password resets land in the logs until a mail provider is set up.
-      - key: MAIL_MAILER
-        value: log
-      # The local disk is wiped on every deploy and restart, so anything the app
-      # stores goes to a private Cloudflare R2 bucket. The token needs Object
-      # Read & Write on that bucket only.
-      - key: FILESYSTEM_DISK
-        value: r2
-      - key: R2_BUCKET
-        sync: false
-      # https://<account id>.r2.cloudflarestorage.com
-      - key: R2_ENDPOINT
-        sync: false
-      - key: R2_ACCESS_KEY_ID
-        sync: false
-      - key: R2_SECRET_ACCESS_KEY
-        sync: false
-      # Puck Cloud key for AI page generation; the /api/puck proxy attaches it.
-      - key: PUCK_API_KEY
-        sync: false
+    - type: web
+      name: ledgerly
+      runtime: docker
+      dockerfilePath: ./Dockerfile
+      # Free sleeps after 15 idle minutes (about a minute to wake) and can't run a
+      # pre-deploy command, so the image migrates on start. Starter stays awake.
+      plan: free
+      # Closest to Neon's us-east-1; every page makes several queries.
+      region: virginia
+      branch: main
+      autoDeploy: true
+      healthCheckPath: /up
+      envVars:
+          - key: APP_NAME
+            value: Ledgerly
+          - key: APP_ENV
+            value: production
+          - key: APP_DEBUG
+            value: 'false'
+          - key: APP_KEY
+            sync: false
+          # Also the passkey relying party ID: passkeys registered on one host stop
+          # working if this changes, so settle the domain before inviting testers.
+          - key: APP_URL
+            sync: false
+          - key: LOG_CHANNEL
+            value: stderr
+          - key: LOG_LEVEL
+            value: info
+          - key: DB_CONNECTION
+            value: pgsql
+          # Neon's direct (unpooled) URL; low traffic doesn't need the pooler.
+          - key: DB_URL
+            sync: false
+          - key: SESSION_DRIVER
+            value: database
+          - key: SESSION_SECURE_COOKIE
+            value: 'true'
+          - key: CACHE_STORE
+            value: database
+          # No worker process yet, so run jobs inline rather than queue them forever.
+          - key: QUEUE_CONNECTION
+            value: sync
+          # Password resets land in the logs until a mail provider is set up.
+          - key: MAIL_MAILER
+            value: log
+          # The local disk is wiped on every deploy and restart, so anything the app
+          # stores goes to a private Cloudflare R2 bucket. The token needs Object
+          # Read & Write on that bucket only.
+          - key: FILESYSTEM_DISK
+            value: r2
+          - key: R2_BUCKET
+            sync: false
+          # https://<account id>.r2.cloudflarestorage.com
+          - key: R2_ENDPOINT
+            sync: false
+          - key: R2_ACCESS_KEY_ID
+            sync: false
+          - key: R2_SECRET_ACCESS_KEY
+            sync: false
+          # Puck Cloud key for AI page generation; the /api/puck proxy attaches it.
+          - key: PUCK_API_KEY
+            sync: false
