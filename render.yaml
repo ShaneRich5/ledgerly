@@ -1,6 +1,6 @@
 # Render Blueprint. One-time: Render dashboard → New → Blueprint → this repo.
 # The database is Neon, not Render Postgres. scripts/deploy-render.sh fills in
-# DB_URL, APP_KEY and APP_URL from Neon and Render, then deploys.
+# DB_URL and APP_KEY from Neon and Render, then deploys.
 services:
     - type: web
       name: ledgerly
@@ -14,6 +14,9 @@ services:
       branch: main
       autoDeploy: true
       healthCheckPath: /up
+      # DNS (Namecheap): CNAME ledgerly → the service's *.onrender.com hostname.
+      domains:
+          - ledgerly.devcorestudios.com
       envVars:
           - key: APP_NAME
             value: Ledgerly
@@ -24,9 +27,9 @@ services:
           - key: APP_KEY
             sync: false
           # Also the passkey relying party ID: passkeys registered on one host stop
-          # working if this changes, so settle the domain before inviting testers.
+          # working if this changes.
           - key: APP_URL
-            sync: false
+            value: https://ledgerly.devcorestudios.com
           - key: LOG_CHANNEL
             value: stderr
           - key: LOG_LEVEL
