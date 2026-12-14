@@ -8,10 +8,10 @@
     },
     "dependencies": {
         "@hono/node-server": "^2.1.11",
-        "@puckeditor/cloud-client": "^0.10.0",
-        "hono": "^4.13.22"
+        "@puckeditor/cloud-client": "^0.10.1",
+        "hono": "^5.0.0"
     },
     "devDependencies": {
-        "@types/node": "^26.6.10"
+        "@types/node": "^26.6.11"
     }
 }
