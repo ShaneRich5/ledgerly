@@ -20,6 +20,8 @@ export type Organization = {
     name: string;
     slug: string;
     description?: string | null;
+    phone?: string | null;
+    email?: string | null;
 };
 
 /** The lightweight shape shared on every page for the sidebar's business switcher. */
@@ -113,8 +115,8 @@ export type Appearance = {
 export type PageData = {
     name: string;
     description: string | null;
-    phone: string | null;
-    email: string | null;
+    phone?: string | null;
+    email?: string | null;
     links: OrganizationLink[];
     places: PlaceWithHours[];
     upcomingAppearances: Appearance[];

@@ -31,6 +31,8 @@ class OrganizationRequest extends FormRequest
                     ->ignore($organization instanceof Organization ? $organization->id : null),
             ],
             'description' => ['nullable', 'string', 'max:1000'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'email' => ['nullable', 'string', 'email', 'max:255'],
         ];
     }
 }
