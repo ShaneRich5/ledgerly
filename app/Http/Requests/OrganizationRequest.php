@@ -53,7 +53,9 @@ class OrganizationRequest extends FormRequest
             return true;
         }
 
-        foreach (Route::getRoutes() as $route) {
+        $routes = Route::getRoutes()->getRoutes();
+
+        foreach ($routes as $route) {
             $segment = Str::before($route->uri(), '/');
 
             // Parameterized roots are public organization addresses, not platform namespaces.
