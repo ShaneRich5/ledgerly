@@ -44,6 +44,7 @@ class OrganizationRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
         ];
     }
+
     private function isReservedAddress(string $value): bool
     {
         $slug = Str::lower($value);
@@ -56,7 +57,7 @@ class OrganizationRequest extends FormRequest
             $segment = Str::before($route->uri(), '/');
 
             // Parameterized roots are public organization addresses, not platform namespaces.
-            if (! str_contains($segment, '{') && Str::lower($segment) === $slug) {
+            if (str_contains($segment, '{') === false && Str::lower($segment) === $slug) {
                 return true;
             }
         }
