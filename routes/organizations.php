@@ -22,10 +22,11 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('organizations/{organization}/pages', [OrganizationWebpageController::class, 'index'])->name('organizations.pages.index');
     Route::post('organizations/{organization}/pages', [OrganizationWebpageController::class, 'store'])->name('organizations.pages.store');
 
-    // The Puck AI plugin calls these from the page builder. Authenticated only,
-    // so an anonymous caller cannot spend the account's AI credits.
+    // The Puck AI plugin calls these from the page builder. Authenticated and
+    // rate limited per user, so nobody can run up the account's AI credits.
     Route::post('api/puck/{path}', PuckAiProxyController::class)
         ->where('path', '.*')
+        ->middleware('throttle:puck-ai')
         ->name('puck-ai.proxy');
 
     Route::scopeBindings()->group(function (): void {

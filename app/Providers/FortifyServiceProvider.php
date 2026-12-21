@@ -92,5 +92,26 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('passkeys', fn (Request $request) => Limit::perMinute(10)->by(
             ($request->input('credential.id') ?: $request->session()->getId()).'|'.$request->ip(),
         ));
+
+        RateLimiter::for('fortify', fn (Request $request): Limit => $this->accountEndpointLimit($request));
+    }
+
+    /**
+     * Fortify gives sign-ups and password reset links no limiter of their own,
+     * so every Fortify route runs through this one (see `fortify.middleware`).
+     * It throttles just those two by IP, which stops scripted sign-ups and
+     * reset-email floods, and leaves every other Fortify route to its own limiter.
+     */
+    private function accountEndpointLimit(Request $request): Limit
+    {
+        if ($request->routeIs('register.store')) {
+            return Limit::perMinute(5)->by('register|'.$request->ip());
+        }
+
+        if ($request->routeIs('password.email')) {
+            return Limit::perMinute(5)->by('password-reset-link|'.$request->ip());
+        }
+
+        return Limit::none();
     }
 }
