@@ -87,6 +87,21 @@ test('application routes are not shadowed by the public page routes', function (
     $this->actingAs($user)->get(route('dashboard'))->assertOk();
 });
 
+test('one visitor cannot flood the public pages', function (): void {
+    $organization = Organization::factory()->create(['slug' => 'red-truck-coffee']);
+    Webpage::factory()->home()->published()->for($organization)->create();
+
+    foreach (range(1, 120) as $attempt) {
+        $this->get('/red-truck-coffee')->assertOk();
+    }
+
+    $this->get('/red-truck-coffee')->assertTooManyRequests();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+        ->get('/red-truck-coffee')
+        ->assertOk();
+});
+
 test('a published page without a Contact block omits both business contacts', function (): void {
     $organization = Organization::factory()->create([
         'phone' => '+1 202-555-0100',

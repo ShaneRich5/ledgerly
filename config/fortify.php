@@ -101,7 +101,9 @@ return [
     |
     */
 
-    'middleware' => ['web'],
+    // The `fortify` limiter (FortifyServiceProvider) throttles sign-ups and
+    // password reset links, which Fortify has no limiter setting for.
+    'middleware' => ['web', 'throttle:fortify'],
 
     /*
     |--------------------------------------------------------------------------

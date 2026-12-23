@@ -106,3 +106,45 @@ test('an upstream failure surfaces as unavailable rather than a broken stream', 
         ->post('/api/puck/chat', ['messages' => []])
         ->assertServiceUnavailable();
 });
+
+test('each user is limited to their per-minute allowance of AI requests', function (): void {
+    config([
+        'services.puck.key' => 'test-key',
+        'services.puck.host' => 'https://cloud.example.test/api',
+        'services.puck.requests_per_minute' => 2,
+    ]);
+
+    Http::preventStrayRequests();
+    Http::fake(['cloud.example.test/*' => Http::response('data: {}', 200)]);
+
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->post('/api/puck/chat', ['messages' => []])->assertOk();
+    $this->actingAs($user)->post('/api/puck/chat', ['messages' => []])->assertOk();
+    $this->actingAs($user)->post('/api/puck/chat', ['messages' => []])->assertTooManyRequests();
+
+    $this->actingAs(User::factory()->create())
+        ->post('/api/puck/chat', ['messages' => []])
+        ->assertOk();
+
+    Http::assertSentCount(3);
+});
+
+test('each user is limited to their daily allowance of AI requests', function (): void {
+    config([
+        'services.puck.key' => 'test-key',
+        'services.puck.host' => 'https://cloud.example.test/api',
+        'services.puck.requests_per_day' => 1,
+    ]);
+
+    Http::preventStrayRequests();
+    Http::fake(['cloud.example.test/*' => Http::response('data: {}', 200)]);
+
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->post('/api/puck/chat', ['messages' => []])->assertOk();
+
+    $this->travel(2)->minutes();
+
+    $this->actingAs($user)->post('/api/puck/chat', ['messages' => []])->assertTooManyRequests();
+});
