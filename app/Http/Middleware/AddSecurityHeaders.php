@@ -33,8 +33,11 @@ class AddSecurityHeaders
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $response = $next($request);
+        return $this->apply($request, $next($request));
+    }
 
+    public function apply(Request $request, Response $response): Response
+    {
         foreach (self::HEADERS as $name => $value) {
             if (! $response->headers->has($name)) {
                 $response->headers->set($name, $value);
