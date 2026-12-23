@@ -4,6 +4,7 @@ use App\Enums\MembershipRole;
 use App\Models\Membership;
 use App\Models\Organization;
 use App\Models\User;
+use Illuminate\Support\Facades\Route;
 
 test('the organizations page lists only organizations the user belongs to', function (): void {
     $user = User::factory()->create();
@@ -140,4 +141,34 @@ test('guests are redirected to login', function (): void {
     $organization = Organization::factory()->create();
 
     $this->get(route('organizations.edit', $organization))->assertRedirect(route('login'));
+});
+
+test('reserved page addresses cannot be created or renamed to', function (string $slug): void {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create(['slug' => 'existing-business']);
+    Membership::factory()->for($user)->for($organization)->create();
+
+    $payload = ['name' => 'Test business', 'slug' => $slug];
+    $error = ['slug' => 'That page address is already used by Ledgerly. Try another.'];
+
+    $this->actingAs($user)->post(route('organizations.store'), $payload)
+        ->assertSessionHasErrors($error);
+
+    $this->actingAs($user)->patch(route('organizations.update', $organization), $payload)
+        ->assertSessionHasErrors($error);
+
+    $this->assertDatabaseMissing('organizations', ['slug' => $slug]);
+    expect($organization->fresh()->slug)->toBe('existing-business');
+})->with([
+    'dashboard', 'email', 'forgot-password', 'login', 'organizations', 'passkeys',
+    'register', 'reset-password', 'settings', 'storage', 'two-factor-challenge', 'up', 'user',
+    'admin', 'api', 'assets', 'build', 'robots', 'sitemap', 'www', 'SeTTings',
+]);
+
+test('a new platform route reserves its first path segment automatically', function (): void {
+    Route::get('new-platform-area/tools', fn () => response()->noContent());
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('organizations.store'), ['name' => 'New platform area', 'slug' => 'new-platform-area'])
+        ->assertSessionHasErrors(['slug' => 'That page address is already used by Ledgerly. Try another.']);
 });

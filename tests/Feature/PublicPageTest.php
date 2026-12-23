@@ -4,6 +4,7 @@ use App\Models\Membership;
 use App\Models\Organization;
 use App\Models\User;
 use App\Models\Webpage;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('anyone can view a published home page without signing in', function (): void {
     $organization = Organization::factory()->create(['slug' => 'red-truck-coffee']);
@@ -99,4 +100,43 @@ test('one visitor cannot flood the public pages', function (): void {
     $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
         ->get('/red-truck-coffee')
         ->assertOk();
+});
+
+test('a published page without a Contact block omits both business contacts', function (): void {
+    $organization = Organization::factory()->create([
+        'phone' => '+1 202-555-0100',
+        'email' => 'inquiries@example.com',
+    ]);
+    Webpage::factory()->home()->published()->for($organization)->create();
+
+    $this->get(route('public-page.show', $organization))->assertInertia(fn (Assert $page): Assert => $page
+        ->component('public/page')
+        ->missing('pageData.phone')
+        ->missing('pageData.email'));
+});
+
+test('a public page sends only business contacts enabled in its published Contact blocks', function (): void {
+    $organization = Organization::factory()->create([
+        'phone' => '+1 202-555-0100',
+        'email' => 'inquiries@example.com',
+    ]);
+    Webpage::factory()->published()->for($organization)->create([
+        'slug' => 'contact',
+        'draft_content' => [
+            'content' => [
+                ['type' => 'Contact', 'props' => ['id' => 'contact-1', 'showPhone' => false, 'showEmail' => true]],
+            ],
+        ],
+        'published_content' => [
+            'content' => [
+                ['type' => 'Contact', 'props' => ['id' => 'contact-1', 'showPhone' => false, 'showEmail' => false]],
+                ['type' => 'Contact', 'props' => ['id' => 'contact-2', 'showPhone' => true, 'showEmail' => false]],
+            ],
+        ],
+    ]);
+
+    $this->get(route('public-page.show-page', [$organization, 'contact']))->assertInertia(fn (Assert $page): Assert => $page
+        ->component('public/page')
+        ->where('pageData.phone', '+1 202-555-0100')
+        ->missing('pageData.email'));
 });
