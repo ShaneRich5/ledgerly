@@ -26,7 +26,7 @@ MVP progress is tracked on the [Ledgerly MVP](https://github.com/users/ShaneRich
 
 ## Tech stack
 
-- **Backend:** Laravel 13 on PHP 8.4
+- **Backend:** Laravel 13 on PHP 8.5
 - **Frontend:** Inertia.js v3, React 19 (with the React Compiler) and TypeScript. Builds use Vite+ (`vp`).
 - **Routing helpers:** Laravel Wayfinder, which generates typed TypeScript functions for routes and controller actions (`@/routes`, `@/actions`).
 - **UI:** Tailwind CSS v4, shadcn components on Radix UI primitives, and lucide icons
@@ -93,7 +93,7 @@ The rest are Laravel framework tables: `password_reset_tokens`, `sessions`, `cac
 
 ## Getting started
 
-Requires PHP 8.4+, Composer and Node 22+.
+Requires PHP 8.5+, Composer and Node 22+.
 
 ```bash
 composer setup              # install PHP + JS deps, copy .env, generate key, migrate, build assets
