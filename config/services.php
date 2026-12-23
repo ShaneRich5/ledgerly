@@ -36,6 +36,9 @@ return [
         'api_version' => env('PUCK_API_VERSION', 'v2'),
         'client_version' => env('PUCK_CLIENT_VERSION', '0.8.3'),
         'context' => env('PUCK_AI_CONTEXT'),
+        // Per-user allowance on the proxy, so one account can't run up the bill.
+        'requests_per_minute' => (int) env('PUCK_AI_REQUESTS_PER_MINUTE', 20),
+        'requests_per_day' => (int) env('PUCK_AI_REQUESTS_PER_DAY', 200),
     ],
 
     'ses' => [
