@@ -93,6 +93,62 @@ export default function EditOrganization({
                                     <InputError message={errors.description} />
                                 </div>
 
+                                <fieldset className="grid gap-4">
+                                    <legend className="font-medium">
+                                        Business contact information
+                                    </legend>
+
+                                    <p
+                                        id="business-contact-help"
+                                        className="text-muted-foreground text-sm"
+                                    >
+                                        Use contact information intended for
+                                        customers. Each field appears only on
+                                        published pages that enable it in a
+                                        Contact block.
+                                    </p>
+
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="phone">
+                                            Business phone
+                                        </Label>
+
+                                        <Input
+                                            id="phone"
+                                            name="phone"
+                                            type="tel"
+                                            autoComplete="tel"
+                                            maxLength={50}
+                                            aria-describedby="business-contact-help"
+                                            defaultValue={
+                                                organization.phone ?? ''
+                                            }
+                                        />
+
+                                        <InputError message={errors.phone} />
+                                    </div>
+
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="email">
+                                            Business email
+                                        </Label>
+
+                                        <Input
+                                            id="email"
+                                            name="email"
+                                            type="email"
+                                            autoComplete="email"
+                                            maxLength={255}
+                                            aria-describedby="business-contact-help"
+                                            defaultValue={
+                                                organization.email ?? ''
+                                            }
+                                        />
+
+                                        <InputError message={errors.email} />
+                                    </div>
+                                </fieldset>
+
                                 <Button disabled={processing}>Save</Button>
                             </>
                         )}

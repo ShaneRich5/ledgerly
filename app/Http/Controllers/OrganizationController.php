@@ -84,7 +84,7 @@ class OrganizationController extends Controller
         Gate::authorize('update', $organization);
 
         return Inertia::render('organizations/edit', [
-            'organization' => $organization->only(['id', 'name', 'slug', 'description']),
+            'organization' => $organization->only(['id', 'name', 'slug', 'description', 'phone', 'email']),
         ]);
     }
 
