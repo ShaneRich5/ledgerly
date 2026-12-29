@@ -230,3 +230,32 @@ test('a page from another organization cannot be reached through this one', func
         ->get(route('organizations.pages.edit', [$organization, $otherPage]))
         ->assertNotFound();
 });
+
+test('the editor site map lists only this organization’s pages without sibling documents', function (): void {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    Membership::factory()->for($user)->for($organization)->create();
+    $home = Webpage::factory()->for($organization)->home()->published()->create(['title' => 'Welcome']);
+    $about = Webpage::factory()->for($organization)->withUnpublishedChanges()->create(['title' => 'About']);
+    $services = Webpage::factory()->for($organization)->create(['title' => 'Services']);
+    Webpage::factory()->create();
+
+    foreach ([$home, $about] as $current) {
+        $this->actingAs($user)->get(route('organizations.pages.edit', [$organization, $current]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('organizations/page')
+                ->where('webpage.id', $current->id)
+                ->has('siteMap', 3)
+                ->where('siteMap.0.id', $home->id)
+                ->where('siteMap.0.is_home', true)
+                ->where('siteMap.0.status', 'Live')
+                ->where('siteMap.1.id', $about->id)
+                ->where('siteMap.1.status', 'Live with edits')
+                ->where('siteMap.2.id', $services->id)
+                ->where('siteMap.2.status', 'Draft')
+                ->missing('siteMap.1.draft_content')
+                ->missing('siteMap.1.published_content')
+            );
+    }
+});

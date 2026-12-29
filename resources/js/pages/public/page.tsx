@@ -22,6 +22,10 @@ export default function PublicPage({
 
     const config = useMemo(() => createPageConfig(pageData), [pageData]);
 
+    const wide = content?.content.some((item) =>
+        ['Spotlight', 'Highlights', 'SiteLinks'].includes(item.type),
+    );
+
     return (
         <>
             <Head title={title ?? organization.name} />
@@ -36,7 +40,13 @@ export default function PublicPage({
                     </div>
                 )}
 
-                <main className="mx-auto max-w-2xl px-4 py-10">
+                <main
+                    className={
+                        wide
+                            ? 'mx-auto max-w-6xl px-5 py-6'
+                            : 'mx-auto max-w-2xl px-4 py-10'
+                    }
+                >
                     {content ? (
                         <Render config={config} data={content} />
                     ) : (

@@ -1,5 +1,6 @@
 import type { Config } from '@puckeditor/core';
 import { dayNames, formatTime } from '@/lib/places';
+import { serviceBlocks, type ServiceProps } from '@/lib/service-blocks';
 import type { OpeningHour, PageData, PlaceWithHours } from '@/types';
 
 function describeAddress(place: PlaceWithHours): string {
@@ -49,7 +50,7 @@ function HoursList({ hours }: { hours: OpeningHour[] }) {
     );
 }
 
-type BlockProps = {
+type BlockProps = ServiceProps & {
     Heading: { text: string; level: 'h1' | 'h2' | 'h3' };
     Text: { text: string };
     OpeningHours: { placeId: string; title: string };
@@ -89,6 +90,7 @@ export function createPageConfig(pageData: PageData): Config<BlockProps> {
 
     return {
         components: {
+            ...serviceBlocks,
             Heading: {
                 label: 'Heading',
                 fields: {

@@ -4,9 +4,10 @@ import '@puckeditor/plugin-ai/styles.css';
 import { Puck, usePuck, type Data } from '@puckeditor/core';
 import '@puckeditor/core/puck.css';
 import { ExternalLink } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { austinExample } from '@/lib/austin-example';
 import { createPageConfig } from '@/lib/page-blocks';
 import organizations from '@/routes/organizations';
 import type { Organization, PageData } from '@/types';
@@ -59,16 +60,44 @@ const aiPlugin = createAiPlugin({
 export default function OrganizationPage({
     organization,
     webpage,
+    siteMap,
     pageData,
     publicUrl,
 }: {
     organization: Organization;
     webpage: WebpageProps;
+    siteMap: { id: string; title: string; is_home: boolean; status: string }[];
     pageData: PageData;
     publicUrl: string;
 }) {
     const config = useMemo(() => createPageConfig(pageData), [pageData]);
     const [saving, setSaving] = useState(false);
+
+    const [example, setExample] = useState(false);
+    const [saved, setSaved] = useState(() =>
+        JSON.stringify(webpage.draft_content ?? emptyPage),
+    );
+    const [current, setCurrent] = useState(saved);
+    const dirty = current !== saved;
+
+    useEffect(() => {
+        if (!dirty && !saving) return;
+        const stop = router.on('before', (event) => {
+            if (event.detail.visit.method !== 'get') return;
+            if (
+                saving ||
+                !window.confirm('Discard unsaved edits and leave this page?')
+            ) {
+                event.preventDefault();
+            }
+        });
+        const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+        window.addEventListener('beforeunload', warn);
+        return () => {
+            stop();
+            window.removeEventListener('beforeunload', warn);
+        };
+    }, [dirty, saving]);
 
     const routeParams = {
         organization: organization.slug,
@@ -83,7 +112,10 @@ export default function OrganizationPage({
             { draft_content: data, title: webpage.title },
             {
                 preserveScroll: true,
-                onSuccess: () => then?.(),
+                onSuccess: () => {
+                    setSaved(current);
+                    then?.();
+                },
                 onFinish: () => setSaving(false),
             },
         );
@@ -105,8 +137,33 @@ export default function OrganizationPage({
 
             <div className="flex h-full flex-col">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
-                    <div className="flex items-center gap-3">
-                        <h1 className="font-medium">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <label className="flex items-center gap-2 text-sm">
+                            Site map
+                            <select
+                                className="max-w-52 rounded-md border bg-background px-2 py-1"
+                                value={webpage.id}
+                                disabled={saving}
+                                onChange={(event) => {
+                                    router.visit(
+                                        organizations.pages.edit({
+                                            organization: organization.slug,
+                                            webpage: event.target.value,
+                                        }).url,
+                                    );
+                                }}
+                            >
+                                {siteMap.map((page) => (
+                                    <option key={page.id} value={page.id}>
+                                        {page.title}
+                                        {page.is_home ? ' · Home' : ''} ·{' '}
+                                        {page.status}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        {dirty && <Badge variant="outline">Unsaved</Badge>}
+                        <h1 className="sr-only">
                             {webpage.title ?? 'Untitled page'}
                         </h1>
 
@@ -125,7 +182,24 @@ export default function OrganizationPage({
                         )}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {import.meta.env.DEV &&
+                            !webpage.draft_content?.content.length &&
+                            !dirty &&
+                            !example && (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                        setCurrent(
+                                            JSON.stringify(austinExample),
+                                        );
+                                        setExample(true);
+                                    }}
+                                >
+                                    Try Austin example
+                                </Button>
+                            )}
                         {webpage.published_at && (
                             <Button variant="ghost" size="sm" asChild>
                                 <a
@@ -154,7 +228,13 @@ export default function OrganizationPage({
                 <div className="min-h-[70vh] flex-1">
                     <Puck
                         config={config}
-                        data={webpage.draft_content ?? emptyPage}
+                        key={example ? 'example' : webpage.id}
+                        data={
+                            example
+                                ? austinExample
+                                : (webpage.draft_content ?? emptyPage)
+                        }
+                        onChange={(data) => setCurrent(JSON.stringify(data))}
                         iframe={{ enabled: false }}
                         plugins={[aiPlugin]}
                         overrides={{
