@@ -54,6 +54,16 @@ class OrganizationWebpageController extends Controller
 
         return Inertia::render('organizations/page', [
             'organization' => $organization->only(['id', 'name', 'slug']),
+            'siteMap' => $organization->webpages()
+                ->orderByDesc('is_home')
+                ->orderBy('title')
+                ->get(['id', 'title', 'slug', 'is_home', 'published_at', 'draft_content', 'published_content'])
+                ->map(fn (Webpage $page): array => [
+                    'id' => $page->id,
+                    'title' => $page->title ?? $page->slug,
+                    'is_home' => $page->is_home,
+                    'status' => ! $page->isPublished() ? 'Draft' : ($page->hasUnpublishedChanges() ? 'Live with edits' : 'Live'),
+                ]),
             'webpage' => [
                 'id' => $webpage->id,
                 'slug' => $webpage->slug,
