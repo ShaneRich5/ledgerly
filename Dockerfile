@@ -1,6 +1,8 @@
 # Production image: FrankenPHP serving Laravel on $PORT (Render sets it).
 
-FROM dunglas/frankenphp:1-php8.4-alpine AS base
+FROM dunglas/frankenphp:1.14.2-php8.5-alpine@sha256:1bc06e68b544a4b195fc9ca41e5720637861ce44c8d47e2cd760d3f56a7ecb00 AS base
+
+RUN php -r 'exit(PHP_VERSION_ID >= 80514 ? 0 : 1);'
 
 WORKDIR /app
 
